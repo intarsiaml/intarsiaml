@@ -1,0 +1,11 @@
+== MXFP8 experts, 3 layer copies of 1051 MB
+mx T=    5 Auto         all          368.2 us/call (min    367.2)  union  21.0 experts   468.3 GB/s
+mx T=    5 Union        all          366.8 us/call (min    364.8)  union  21.0 experts   470.1 GB/s
+mx T=    5 Pair         all          494.8 us/call (min    493.5)  union  21.0 experts   348.5 GB/s
+mx T=    5 Fused        all          485.3 us/call (min    482.0)  union  21.0 experts   355.3 GB/s
+mx T=    5 UnionFused   all          379.0 us/call (min    376.8)  union  21.0 experts   455.0 GB/s
+mx T=    8 Auto         all          469.7 us/call (min    468.6)  union  26.8 experts   468.8 GB/s
+mx T=    8 Union        all          467.8 us/call (min    466.5)  union  26.8 experts   470.7 GB/s
+mx T=    8 Pair         all          744.8 us/call (min    742.6)  union  26.8 experts   295.6 GB/s
+mx T=    8 Fused        all          720.0 us/call (min    718.7)  union  26.8 experts   305.8 GB/s
+mx T=    8 UnionFused   all          514.5 us/call (min    509.8)  union  26.8 experts   427.9 GB/s

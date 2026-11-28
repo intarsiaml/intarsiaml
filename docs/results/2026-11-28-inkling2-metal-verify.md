@@ -104,3 +104,20 @@ It has two parts:
 - **(b) Multi-row efficiency.** At 2-4 rows there are no re-reads, and the calls still run at 415-423 GB/s. Down was
   latency-bound at ~366-390 GB/s in lane ink-d1row, and its geometry retune there changed bits.
 
+## Slot D (fleetq #13110): union leaders serving 8 pairs (`INTARSIA_INK_MOE_XR8`): NO-GO (code reverted)
+
+`gu8` / `dn_u8` instances (`INK_XR` = 8) for union calls of 5+ rows, so an expert picked by 5-8 pairs is read once.
+
+- Bitwise: `inkmoe` 2/2 and `rows_exact` 11/11 with it on. On the real model the ids were identical in all 8 processes
+  (19 prompts each), and the g3 goldens matched.
+- **Bench: slower.** NVFP4 at T = 5-8 was 15-25 % slower in both reps (T = 5 gate+up 179 / 193 us vs 144 / 157; T = 8
+  all 437 / 475 vs 359 / 451). With half the leaders, half the threadgroups do twice the serial chain. The second read under
+  XR = 4 runs in parallel and partly hits cache, so it is cheaper than the lost parallelism.
+- **Real model, matched power** (`raw/power.py`; base@r1 ran at 1462 MHz and is dropped, the rest at 1617 MHz): base
+  115.73 / 116.68 / 119.85, xr8 113.60 / 113.42 / 115.12 / 115.39 tok/s, **xr8 / base = 0.976**. The traced verify pass is
+  +0.7-1.7 ms at 5-8 rows (R = 8: 30.68 / 30.42 -> 32.36 / 31.77 ms) and unchanged at 2-4 rows.
+- The pre-registered rule (`raw/rule.py`, bar 1.01) also says NO-GO: mean of cells 0.993 [0.946-1.042].
+- The split bench (`INKMOE_PROBE`) also shows where the MoE time goes. At 2-8 rows, **down runs at 245-345 GB/s** of its
+  bytes, against 300-440 for gate+up. Down is the latency-bound half (lane ink-d1row and brief 35 of lane ink-batch found
+  the same at one row).
+

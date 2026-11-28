@@ -40,7 +40,7 @@ const ROUTE: &str = "ink_moe_route";
 const GATHER: [&str; 2] = ["ink_moe_gather_bf16", "ink_moe_gather_f32"];
 
 /// Shader entry points of kernels/metal/inkling2_moe.metal.
-pub const SHADERS: [&str; 47] = [
+pub const SHADERS: [&str; 35] = [
     ROUTE,
     "ink_moe_gu_nv_a_x",
     "ink_moe_gu_nv_a",
@@ -78,19 +78,6 @@ pub const SHADERS: [&str; 47] = [
     "ink_moe_dn_u3_nv_u",
     "ink_moe_dn_u3_mx_a",
     "ink_moe_dn_u3_mx_u",
-    // union leaders serving up to 8 pairs ([`xr8_enabled`])
-    "ink_moe_gu8_nv_a_x",
-    "ink_moe_gu8_nv_a",
-    "ink_moe_gu8_nv_u_x",
-    "ink_moe_gu8_nv_u",
-    "ink_moe_gu8_mx_a_x",
-    "ink_moe_gu8_mx_a",
-    "ink_moe_gu8_mx_u_x",
-    "ink_moe_gu8_mx_u",
-    "ink_moe_dn_u8_nv_a",
-    "ink_moe_dn_u8_nv_u",
-    "ink_moe_dn_u8_mx_a",
-    "ink_moe_dn_u8_mx_u",
 ];
 
 /// The grouped prefill GEMMs on the neural accelerators (kernels/metal/inkling2_moe_nax.metal, metal4.0 library), by
@@ -245,14 +232,6 @@ pub fn dnu3_served() -> usize {
 /// `INTARSIA_INK_MOE_DNU3=1` (default off, lane ink-batch brief 35): the by-pair down of decode calls (T > 1 under the Auto
 /// policy) takes `ink_moe_dn_u3_*`, which loads 3 weight chunks ahead per lane. Same chunk order, fma chain and reductions:
 /// same bits.
-/// `INTARSIA_INK_MOE_XR8=1` (lane ink-metal-verify, opt-in): multi-row union calls of 5+ rows launch the `gu8` / `dn_u8`
-/// instances, whose leaders serve up to 8 pairs of their expert (one weight read) instead of 4. Same bits (the kernel
-/// header's rows-exact contract: a pair's chain does not depend on how many pairs share a leader). Read once.
-pub fn xr8_enabled() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| matches!(std::env::var("INTARSIA_INK_MOE_XR8").as_deref(), Ok("1") | Ok("on")))
-}
-
 pub fn dnu3_enabled() -> bool {
     let v = DNU3.load(Ordering::Relaxed);
     if v == 255 {
@@ -553,9 +532,7 @@ impl MetalBackend {
         };
         // gate + up
         p.dims[5] = epi | if uni_gu { 4 } else { 0 } | if uni_gu { dec1_bits() } else { 0 };
-        // union leaders serving up to 8 pairs at 5+ rows (opt-in): one read per expert where XR = 4 reads it twice
-        let xr8 = uni_gu && !t1 && t >= 5 && xr8_enabled();
-        let gu = format!("ink_moe_gu{}_{fmt}_{al}{}", if t1 { "1" } else if xr8 { "8" } else { "" }, if ax { "_x" } else { "" });
+        let gu = format!("ink_moe_gu{}_{fmt}_{al}{}", if t1 { "1" } else { "" }, if ax { "_x" } else { "" });
         let rb = inter.div_ceil(GU_ROWS);
         let g1 = if uni_gu {
             MTLSize { width: rb, height: pairs, depth: 1 }
@@ -586,7 +563,7 @@ impl MetalBackend {
         if dnu3 {
             DNU3_SERVED.fetch_add(1, Ordering::Relaxed);
         }
-        let dn = format!("ink_moe_dn_u{}_{fmt}_{al}", if xr8 && uni_dn { "8" } else if dnu3 { "3" } else { "" });
+        let dn = format!("ink_moe_dn_u{}_{fmt}_{al}", if dnu3 { "3" } else { "" });
         let nb = h.div_ceil(DNU_ROWS);
         let g2 = if uni_dn {
             MTLSize { width: nb, height: pairs, depth: 1 }

@@ -8,6 +8,6 @@ M=$HOME/.cache/huggingface/hub/models--thinkingmachines--Inkling-2-Mini/snapshot
 B=$S/bin/intarsia-v
 others=$(pgrep -fl '^[^ ]*/intarsia[^ /]* (serve|generate)' | head -3)
 [ -n "$others" ] && { echo "GUARD: another intarsia run on the box: $others"; exit 1; }
-# arms: base = main's Metal default; xr8 = INTARSIA_INK_MOE_XR8=1 (union leaders serve up to 8 pairs at 5+ rows); c6 / c8 = INTARSIA_INK_VERIFY_P12_ROWS=6 / 8 (slot B)
+# arms: base = main's Metal default; dn3 = INTARSIA_INK_MOE_DNU3=1 (on main: union down with 3 chunks ahead per lane); xr8 (slot D, code reverted) = INTARSIA_INK_MOE_XR8=1 (union leaders serve up to 8 pairs at 5+ rows); c6 / c8 = INTARSIA_INK_VERIFY_P12_ROWS=6 / 8 (slot B)
 flags() { case $1 in off) echo "--spec off" ;; *) echo "" ;; esac; }
-envs() { case $1 in xr8) echo "INTARSIA_INK_MOE_XR8=1" ;; c6) echo "INTARSIA_INK_VERIFY_P12_ROWS=6" ;; c8) echo "INTARSIA_INK_VERIFY_P12_ROWS=8" ;; *) echo "" ;; esac; }
+envs() { case $1 in dn3) echo "INTARSIA_INK_MOE_DNU3=1" ;; xr8) echo "INTARSIA_INK_MOE_XR8=1" ;; c6) echo "INTARSIA_INK_VERIFY_P12_ROWS=6" ;; c8) echo "INTARSIA_INK_VERIFY_P12_ROWS=8" ;; *) echo "" ;; esac; }
