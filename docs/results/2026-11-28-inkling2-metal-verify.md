@@ -1,7 +1,17 @@
 # Inkling-2-Mini on Metal: where the DFlash2 verify pass spends its time (lane ink-metal-verify, 2026-11-28)
 
-Status: **in progress.** Main `a0695fa6e` (DFlash2 k7 + cut 0.3, P12 draft head, device top-k: the Metal default). endor
-(M5 Max). Every GPU run took a fleetq slot (`--quiet gpu,cpu`). Scripts and logs are in `raw/`.
+Status: **done. No verify-pass lever was found that is both bitwise and faster; the default is unchanged.** Main `a0695fa6e`
+(DFlash2 k7 + cut 0.3, P12 draft head, device top-k: the Metal default). endor (M5 Max). Every GPU run took a fleetq slot
+(`--quiet gpu,cpu`). Scripts and logs are in `raw/`. The PR ships this doc and one diagnostic line: with `INTARSIA_SPEC_TRACE=1`
+each verify pass prints `spec: verify rows R pos P X ms` (`engine.rs` `spec_verify`). Every tried lever's code was reverted.
+
+Summary:
+- A verify pass costs **~13 ms + ~2.1 ms per row** at short context (1617 MHz). The MoE experts are three quarters of the
+  per-row part, and the MoE down kernel is its slowest half (245-345 GB/s against ~520 peak).
+- Five levers, all bitwise, none faster: P12 in-proj / wo above 4 rows (slower), attention row-fast grid (noise), MoE
+  pair-fast grid (noise), MoE leaders serving 8 pairs (0.976x), main's opt-in DNU3 down kernel (inconclusive, no gain at
+  matched clock).
+- Next lever: a faster multi-row MoE down kernel. It is a kernel rewrite, not a launch change (see the end).
 
 ## Why
 
@@ -21,7 +31,8 @@ Mean R = 4.55. 42 % of passes have 5 rows or more.
 ## Slot B (fleetq #13092): verify wall time per row count, unprofiled
 
 New trace line (`INTARSIA_SPEC_TRACE=1`, `engine.rs` `spec_verify`): `spec: verify rows R pos P X ms`, host wall from the
-first encode to the download of the R ids. speed.json, 256 tokens, the Metal default (arm `c4`). Median ms:
+first encode to the download of the R ids. speed.json, 256 tokens, the Metal default (arm `c4`). All three arms of slot B ran
+at 1617 MHz (`raw/clock.py` over `macmon-B.jsonl`). Median ms:
 
 | R | pos < 2k | 2k-8k | >= 8k |
 |---:|---:|---:|---:|
@@ -34,6 +45,8 @@ first encode to the download of the R ids. speed.json, 256 tokens, the Metal def
 | 8 | 28.30 | 34.94 | 39.10 |
 
 - At pos < 2k the fit is **12.86 + 2.07 x R ms**. Mean verify over all passes is 22.88 ms.
+- Slot E's traced base run, also at 1616 MHz, fits 13.75 + 2.15 x R ms. Read the cost model as ~13-14 ms + ~2.1 ms a row:
+  two runs at the same clock differ by ~5 %.
 - The per-row slope rises with context: about 2.7 ms a row at 2k-8k and 3.2 ms at >= 8k.
 
 ## Slot A (fleetq #13091): the verify kernels in isolation, 1..8 rows
@@ -73,7 +86,8 @@ rows; the CUDA verify already takes P12 wo at every row count).
 - Bench: P12 wo is faster than bf16 up to 7 rows (1.14x at R = 5, 1.01x at R = 8). The P12 in-projection is slower from
   4 rows up (0.90x at R = 4, 0.87x at R = 8): it is compute-bound.
 - Slot B, real model: mean verify c4 22.88 / c6 23.00 / c8 23.42 ms. Ids equal on all 19 prompts and the g3 goldens
-  (c8). So a higher cap is slower. The knob stays in the branch as a diagnostic only and the default is unchanged.
+  (c8). All three ran at 1617 MHz: decode c8 / c4 = 0.977, c6 / c4 = 0.995. So a higher cap is slower. The knob was reverted
+  before the PR, and the default is unchanged.
 - Arms ran in the order c4, c8, c6, and R = 2-4 (where the caps do not apply) differs by up to 1.7 % between arms. That
   is the run-to-run drift any gate must clear.
 
@@ -120,4 +134,35 @@ It has two parts:
 - The split bench (`INKMOE_PROBE`) also shows where the MoE time goes. At 2-8 rows, **down runs at 245-345 GB/s** of its
   bytes, against 300-440 for gate+up. Down is the latency-bound half (lane ink-d1row and brief 35 of lane ink-batch found
   the same at one row).
+
+## Slot E (fleetq #13114): main's opt-in `INTARSIA_INK_MOE_DNU3=1` on the verify pass: inconclusive, no gain at matched clock
+
+DNU3 is on main: the union down kernel loads 3 chunks ahead per lane. Lane ink-batch (brief 35) gated it only for batched
+decode and kept it opt-in. This slot asked whether it helps the solo verify pass.
+
+- Bitwise: `inkmoe` 2/2 with it on; ids identical across all 8 ABBA processes; g3 goldens match.
+- **The rule's GO is a power artifact.** `raw/rule.py` gave 1.048 [0.947-1.160], all of it from rep r1 (geo 1.152): there base
+  ran at 1246 MHz / 24.7 W and dn3 at 1617 MHz / 48.4 W (`raw/power.py`). Endor was hot from the jobs before the slot. Only one
+  of the eight runs reached 1617 MHz, so there is no matched pair to keep, as flip3 and slot D did.
+- In r2-r4 the raw ratios are 1.012 / 1.002 / 1.031, and dn3 ran 16-28 MHz above its paired base every time. Per MHz they
+  are 0.997 / 0.984 / 1.020. Linear scaling overcorrects, so the effect is between 1.00 and ~1.015: at or below the 1.01 bar.
+- The traced pair is not usable either: dn3 112.90 tok/s at 1520 MHz, base 116.46 at 1616 MHz (`raw/clock.py`).
+- The bench split drifted inside one arm (base T = 5: 248.7 us in rep 1, 331.5 in rep 2), more than the dn3-vs-base gap.
+- So DNU3 stays opt-in, matching brief 35. A rerun would only be worth it if a gain of 1.5 % or less would justify asking for
+  a flip.
+
+**Tooling gap:** `raw/rule.py` does not read power, which is how a hot box produced a GO. A later gate should drop the runs
+that `power.py` puts off the modal busy clock before the rule, or retry them.
+
+## Next lever: the multi-row MoE down kernel
+
+- At 2-8 rows, down runs at 245-345 GB/s of its bytes, against 300-450 for gate+up and ~520 peak (slots D and E,
+  `INKMOE_PROBE`). It is latency-bound: a serial chunk chain per leader. Lanes ink-d1row and ink-batch found the same at one
+  row.
+- Launch-only changes did not move it: pair-fast grid (slot C), XR = 8 (slot D), 3 chunks ahead (slot E).
+- What is left is a kernel rewrite that splits one leader's down rows across more simdgroups, with a fixed reduction order
+  so the bits stay the same. The upper bound is ~2.4 ms a pass (~8 % of decode) if the whole MoE reached 520 GB/s.
+  Realistically, about half the down gap: ~0.5-1 ms a pass, 2-3 %.
+- Long context: full-attention K/V is re-read once per row (R = 4 at ctx 32k: 2.85x the one-row time). A shared-tile
+  multi-query attention kernel would help 16k+ only (slot C).
 

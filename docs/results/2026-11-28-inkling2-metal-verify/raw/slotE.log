@@ -1,0 +1,152 @@
+fleetq: #13114 waiting (#2 in line): in line behind #13113 "p8-modeb-pass" (josef@endor) on endor
+fleetq: #13114 waiting (#1 in line): needs gpu quiet on endor, but #13113 "p8-modeb-pass" (josef@endor) loads it
+fleetq: #13114 running on endor: docs/results/2026-11-28-inkling2-metal-verify/raw/slotE.sh
+slot E start 17:28:23 binary md5 0f3d74d1963dbad4f60e3f10465809f0 commit 82f43875f
+== (1) inkmoe test, dn3 on
+inkmoe rc 0 | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.91s
+== (2) MoE bench split, nv rows 2,4,5,6,8; warm-up then base dn3 base dn3
+moe nv base@1 rc 0
+moe nv dn3@1 rc 0
+moe nv base@2 rc 0
+moe nv dn3@2 rc 0
+  base@1 nv T=    2 Auto         all          142.2 us/call (min    141.6)  union  12.7 experts   399.0 GB/s
+  base@1 nv T=    2 Auto         gate+up       83.7 us/call (min     82.9)  union  12.7 experts   452.0 GB/s
+  base@1 nv T=    2 Auto         down          55.9 us/call (min     54.9)  union  12.7 experts   338.4 GB/s
+  base@1 nv T=    4 Auto         all          212.3 us/call (min    211.7)  union  19.0 experts   400.0 GB/s
+  base@1 nv T=    4 Auto         gate+up      127.1 us/call (min    126.2)  union  19.0 experts   445.3 GB/s
+  base@1 nv T=    4 Auto         down          84.5 us/call (min     82.5)  union  19.0 experts   334.9 GB/s
+  base@1 nv T=    5 Auto         all          248.7 us/call (min    247.0)  union  21.0 experts   378.2 GB/s
+  base@1 nv T=    5 Auto         gate+up      149.7 us/call (min    148.4)  union  21.0 experts   419.0 GB/s
+  base@1 nv T=    5 Auto         down          99.5 us/call (min     97.4)  union  21.0 experts   315.1 GB/s
+  base@1 nv T=    6 Auto         all          312.4 us/call (min    309.9)  union  25.9 experts   370.7 GB/s
+  base@1 nv T=    6 Auto         gate+up      187.3 us/call (min    185.9)  union  25.9 experts   412.1 GB/s
+  base@1 nv T=    6 Auto         down         125.0 us/call (min    124.8)  union  25.9 experts   308.8 GB/s
+  base@1 nv T=    8 Auto         all          377.6 us/call (min    375.3)  union  26.8 experts   318.0 GB/s
+  base@1 nv T=    8 Auto         gate+up      230.5 us/call (min    228.1)  union  26.8 experts   347.3 GB/s
+  base@1 nv T=    8 Auto         down         144.7 us/call (min    143.6)  union  26.8 experts   276.7 GB/s
+  dn3@1 nv T=    2 Auto         all          147.6 us/call (min    146.3)  union  12.7 experts   384.3 GB/s
+  dn3@1 nv T=    2 Auto         gate+up       85.8 us/call (min     84.9)  union  12.7 experts   440.9 GB/s
+  dn3@1 nv T=    2 Auto         down          54.3 us/call (min     53.5)  union  12.7 experts   348.0 GB/s
+  dn3@1 nv T=    4 Auto         all          315.0 us/call (min    309.5)  union  19.0 experts   269.6 GB/s
+  dn3@1 nv T=    4 Auto         gate+up      178.0 us/call (min    162.5)  union  19.0 experts   318.0 GB/s
+  dn3@1 nv T=    4 Auto         down         114.0 us/call (min    113.3)  union  19.0 experts   248.2 GB/s
+  dn3@1 nv T=    5 Auto         all          339.4 us/call (min    330.3)  union  21.0 experts   277.2 GB/s
+  dn3@1 nv T=    5 Auto         gate+up      197.4 us/call (min    192.0)  union  21.0 experts   317.6 GB/s
+  dn3@1 nv T=    5 Auto         down         126.4 us/call (min    123.0)  union  21.0 experts   248.1 GB/s
+  dn3@1 nv T=    6 Auto         all          394.6 us/call (min    390.6)  union  25.9 experts   293.4 GB/s
+  dn3@1 nv T=    6 Auto         gate+up      235.7 us/call (min    229.4)  union  25.9 experts   327.5 GB/s
+  dn3@1 nv T=    6 Auto         down         148.7 us/call (min    147.7)  union  25.9 experts   259.6 GB/s
+  dn3@1 nv T=    8 Auto         all          502.9 us/call (min    498.3)  union  26.8 experts   238.8 GB/s
+  dn3@1 nv T=    8 Auto         gate+up      291.6 us/call (min    282.8)  union  26.8 experts   274.6 GB/s
+  dn3@1 nv T=    8 Auto         down         173.7 us/call (min    166.7)  union  26.8 experts   230.4 GB/s
+  base@2 nv T=    2 Auto         all          144.6 us/call (min    143.3)  union  12.7 experts   392.2 GB/s
+  base@2 nv T=    2 Auto         gate+up       84.4 us/call (min     83.8)  union  12.7 experts   448.2 GB/s
+  base@2 nv T=    2 Auto         down          56.5 us/call (min     55.8)  union  12.7 experts   334.5 GB/s
+  base@2 nv T=    4 Auto         all          217.9 us/call (min    216.7)  union  19.0 experts   389.7 GB/s
+  base@2 nv T=    4 Auto         gate+up      129.2 us/call (min    128.6)  union  19.0 experts   438.3 GB/s
+  base@2 nv T=    4 Auto         down          86.9 us/call (min     86.2)  union  19.0 experts   325.7 GB/s
+  base@2 nv T=    5 Auto         all          331.5 us/call (min    309.8)  union  21.0 experts   283.8 GB/s
+  base@2 nv T=    5 Auto         gate+up      207.5 us/call (min    198.1)  union  21.0 experts   302.2 GB/s
+  base@2 nv T=    5 Auto         down         132.3 us/call (min    127.5)  union  21.0 experts   237.0 GB/s
+  base@2 nv T=    6 Auto         all          398.4 us/call (min    374.9)  union  25.9 experts   290.7 GB/s
+  base@2 nv T=    6 Auto         gate+up      240.9 us/call (min    236.5)  union  25.9 experts   320.5 GB/s
+  base@2 nv T=    6 Auto         down         150.7 us/call (min    148.3)  union  25.9 experts   256.2 GB/s
+  base@2 nv T=    8 Auto         all          481.2 us/call (min    474.2)  union  26.8 experts   249.6 GB/s
+  base@2 nv T=    8 Auto         gate+up      287.9 us/call (min    285.7)  union  26.8 experts   278.1 GB/s
+  base@2 nv T=    8 Auto         down         168.7 us/call (min    166.7)  union  26.8 experts   237.2 GB/s
+  dn3@2 nv T=    2 Auto         all          144.1 us/call (min    143.3)  union  12.7 experts   393.7 GB/s
+  dn3@2 nv T=    2 Auto         gate+up       84.2 us/call (min     83.2)  union  12.7 experts   449.4 GB/s
+  dn3@2 nv T=    2 Auto         down          52.9 us/call (min     52.4)  union  12.7 experts   357.6 GB/s
+  dn3@2 nv T=    4 Auto         all          214.4 us/call (min    213.5)  union  19.0 experts   396.1 GB/s
+  dn3@2 nv T=    4 Auto         gate+up      127.4 us/call (min    125.6)  union  19.0 experts   444.2 GB/s
+  dn3@2 nv T=    4 Auto         down          79.6 us/call (min     78.8)  union  19.0 experts   355.4 GB/s
+  dn3@2 nv T=    5 Auto         all          328.3 us/call (min    318.8)  union  21.0 experts   286.5 GB/s
+  dn3@2 nv T=    5 Auto         gate+up      206.6 us/call (min    200.5)  union  21.0 experts   303.5 GB/s
+  dn3@2 nv T=    5 Auto         down         134.3 us/call (min    129.6)  union  21.0 experts   233.5 GB/s
+  dn3@2 nv T=    6 Auto         all          402.7 us/call (min    395.9)  union  25.9 experts   287.5 GB/s
+  dn3@2 nv T=    6 Auto         gate+up      252.6 us/call (min    236.0)  union  25.9 experts   305.6 GB/s
+  dn3@2 nv T=    6 Auto         down         159.7 us/call (min    155.6)  union  25.9 experts   241.7 GB/s
+  dn3@2 nv T=    8 Auto         all          497.1 us/call (min    490.1)  union  26.8 experts   241.6 GB/s
+  dn3@2 nv T=    8 Auto         gate+up      288.1 us/call (min    285.1)  union  26.8 experts   278.0 GB/s
+  dn3@2 nv T=    8 Auto         down         181.5 us/call (min    178.8)  union  26.8 experts   220.5 GB/s
+== (3) decode ABBA x 2, speed.json (19 prompts, 256 tokens, EOS honoured), 45 s idle before each, no trace
+base@r1 rc 0 17:32:02 t+219s | decode overall: 4261 tokens after the first, 40641 ms (104.84 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+dn3@r1 rc 0 17:33:36 t+313s | decode overall: 4261 tokens after the first, 35089 ms (121.43 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+dn3@r2 rc 0 17:35:14 t+411s | decode overall: 4261 tokens after the first, 37676 ms (113.10 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+base@r2 rc 0 17:36:53 t+510s | decode overall: 4261 tokens after the first, 38135 ms (111.73 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+base@r3 rc 0 17:38:29 t+606s | decode overall: 4261 tokens after the first, 36190 ms (117.74 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+dn3@r3 rc 0 17:40:06 t+703s | decode overall: 4261 tokens after the first, 36103 ms (118.02 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+dn3@r4 rc 0 17:41:41 t+798s | decode overall: 4261 tokens after the first, 35803 ms (119.01 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+base@r4 rc 0 17:43:19 t+896s | decode overall: 4261 tokens after the first, 36930 ms (115.38 tok/s) | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+dn3 vs base: reps ['r1', 'r2', 'r3', 'r4'], 19 prompts each, all complete: True, ids identical across every process (both arms): True
+| cell | ratio | 95 % CI | per rep |
+|---|---:|---|---|
+| short | **1.053** | [0.932-1.190] | 1.179 1.009 0.997 1.036 |
+| 1k | **1.044** | [0.949-1.148] | 1.141 1.005 1.015 1.019 |
+| prose | **1.051** | [0.947-1.166] | 1.156 1.038 1.001 1.016 |
+| chat | **1.052** | [0.943-1.175] | 1.164 1.006 1.006 1.040 |
+| 4k | **1.049** | [0.944-1.165] | 1.145 0.996 0.997 1.063 |
+| 16k | **1.041** | [0.958-1.131] | 1.125 1.007 1.013 1.022 |
+mean of the six cells: geo 1.048, arith 1.048; per-rep geo means 1.152 1.010 1.005 1.033 -> 1.048 [0.947-1.160]
+cells with CI upper bound < 0.99: none; cells faster by the point estimate: ['short', '1k', 'prose', 'chat', '4k', '16k']
+VERDICT by the pre-registered rule: GO
+== (4) traced pair (dn3, base): verify ms per row count
+t-dn3 rc 0 17:44:57 | decode overall: 4261 tokens after the first, 37740 ms (112.90 tok/s)
+t-base rc 0 17:46:33 | decode overall: 4261 tokens after the first, 36589 ms (116.46 tok/s)
+
+all: median ms (n)
+| R | t-base.err | t-dn3.err |
+|---|---:|---:|
+| 2 | 17.704 (261) | 18.530 (261) |
+| 3 | 19.956 (232) | 20.746 (232) |
+| 4 | 22.214 (200) | 23.151 (200) |
+| 5 | 24.760 (127) | 26.016 (127) |
+| 6 | 26.248 (74) | 27.748 (74) |
+| 7 | 28.767 (66) | 30.279 (66) |
+| 8 | 30.476 (235) | 32.311 (235) |
+
+pos<2k: median ms (n)
+| R | t-base.err | t-dn3.err |
+|---|---:|---:|
+| 2 | 17.582 (231) | 18.403 (231) |
+| 3 | 19.779 (209) | 20.586 (209) |
+| 4 | 21.927 (170) | 22.868 (170) |
+| 5 | 24.603 (110) | 25.874 (110) |
+| 6 | 26.119 (66) | 27.599 (66) |
+| 7 | 28.392 (57) | 29.793 (57) |
+| 8 | 29.980 (207) | 31.922 (207) |
+
+2k-8k: median ms (n)
+| R | t-base.err | t-dn3.err |
+|---|---:|---:|
+| 2 | 20.274 (12) | 20.130 (12) |
+| 3 | 23.347 (5) | 24.153 (5) |
+| 4 | 25.776 (14) | 26.141 (14) |
+| 5 | 28.602 (4) | 28.736 (4) |
+| 6 | 31.297 (4) | 30.997 (4) |
+| 7 | 32.648 (6) | 31.878 (6) |
+| 8 | 36.995 (18) | 37.109 (18) |
+
+>=8k: median ms (n)
+| R | t-base.err | t-dn3.err |
+|---|---:|---:|
+| 2 | 21.951 (18) | 21.829 (18) |
+| 3 | 25.865 (18) | 25.506 (18) |
+| 4 | 29.085 (16) | 28.901 (16) |
+| 5 | 33.206 (13) | 32.555 (13) |
+| 6 | 36.109 (4) | 35.725 (4) |
+| 7 | 39.680 (3) | 40.432 (3) |
+| 8 | 42.523 (10) | 43.781 (10) |
+t-base.err pos<2k fit: 13.752 + 2.152 * R ms
+t-base.err: passes 1195, mean verify 24.258 ms
+t-dn3.err pos<2k fit: 14.036 + 2.296 * R ms
+t-dn3.err: passes 1195, mean verify 25.081 ms
+== (5) g3.json goldens on dn3 (code c69d1438.., len4k 9e85ba11.., len16k 89994b87..), 256 tokens, --ignore-eos
+g-dn3 rc 0 t+1109s
+| prompt | g-dn3.err | n ids | equal |
+|---|---|---|---|
+| code | c69d1438ab3e715feb93a0614ebddcfe | [256] | yes |
+| len4k | 9e85ba1117e4a6a6cc12c5c917532e7f | [256] | yes |
+| len16k | 89994b876223335763b2004d0d281157 | [256] | yes |
+slot E end 17:46:52 t+1109s
+fleetq: #13114 done (exit 0)
