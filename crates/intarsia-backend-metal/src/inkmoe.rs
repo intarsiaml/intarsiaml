@@ -40,7 +40,7 @@ const ROUTE: &str = "ink_moe_route";
 const GATHER: [&str; 2] = ["ink_moe_gather_bf16", "ink_moe_gather_f32"];
 
 /// Shader entry points of kernels/metal/inkling2_moe.metal.
-pub const SHADERS: [&str; 35] = [
+pub const SHADERS: [&str; 47] = [
     ROUTE,
     "ink_moe_gu_nv_a_x",
     "ink_moe_gu_nv_a",
@@ -78,6 +78,19 @@ pub const SHADERS: [&str; 35] = [
     "ink_moe_dn_u3_nv_u",
     "ink_moe_dn_u3_mx_a",
     "ink_moe_dn_u3_mx_u",
+    // the down variant forms ([`DnForm`], lane ink-metal-mdown)
+    "ink_moe_dnv_g1_nv_a",
+    "ink_moe_dnv_g1_nv_u",
+    "ink_moe_dnv_r2_nv_a",
+    "ink_moe_dnv_r2_nv_u",
+    "ink_moe_dnv_s16_nv_a",
+    "ink_moe_dnv_s16_nv_u",
+    "ink_moe_dnv_r2s_nv_a",
+    "ink_moe_dnv_r2s_nv_u",
+    "ink_moe_dnv_xc_nv_a",
+    "ink_moe_dnv_xc_nv_u",
+    "ink_moe_dnv_r2x_nv_a",
+    "ink_moe_dnv_r2x_nv_u",
 ];
 
 /// The grouped prefill GEMMs on the neural accelerators (kernels/metal/inkling2_moe_nax.metal, metal4.0 library), by
@@ -227,6 +240,79 @@ static DNU3_SERVED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUs
 /// How many by-pair down launches took the `ink_moe_dn_u3_*` instances.
 pub fn dnu3_served() -> usize {
     DNU3_SERVED.load(Ordering::Relaxed)
+}
+
+/// The down variant forms of lane ink-metal-mdown (`ink_dn_v_impl`, NVFP4 multi-row calls). Every form but the timing
+/// probes computes each (pair, row) with the shipped chain: same bits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DnForm {
+    /// one row per lane (the control: the shipped kernel's work through the variant code)
+    G1,
+    /// two output rows per lane: one activation load per chunk and pair serves both, two weight chunks in flight
+    R2,
+    /// the two NVFP4 scales of a chunk read as one ushort
+    S16,
+    /// `R2` + `S16`
+    R2S,
+    /// timing probe, NOT bitwise: no activation traffic
+    Xc,
+    /// timing probe, NOT bitwise: `R2` without activation traffic
+    R2x,
+}
+
+impl DnForm {
+    pub const ALL: [DnForm; 6] = [DnForm::G1, DnForm::R2, DnForm::S16, DnForm::R2S, DnForm::Xc, DnForm::R2x];
+    pub fn name(self) -> &'static str {
+        match self {
+            DnForm::G1 => "g1",
+            DnForm::R2 => "r2",
+            DnForm::S16 => "s16",
+            DnForm::R2S => "r2s",
+            DnForm::Xc => "xc",
+            DnForm::R2x => "r2x",
+        }
+    }
+    pub fn parse(v: &str) -> Option<DnForm> {
+        DnForm::ALL.into_iter().find(|f| f.name() == v.trim())
+    }
+    pub fn rows_per_lane(self) -> usize {
+        if matches!(self, DnForm::R2 | DnForm::R2S | DnForm::R2x) {
+            2
+        } else {
+            1
+        }
+    }
+    pub fn s16(self) -> bool {
+        matches!(self, DnForm::S16 | DnForm::R2S)
+    }
+    /// The timing probes (outputs differ from the shipped kernel).
+    pub fn probe_only(self) -> bool {
+        matches!(self, DnForm::Xc | DnForm::R2x)
+    }
+}
+
+/// 0 = unset (read `INTARSIA_INK_MOE_DNV` once), 1 = none, 2.. = `DnForm::ALL[v - 2]`.
+static DN_FORM: AtomicU8 = AtomicU8::new(0);
+
+/// Benchmarks: the down form of multi-row NVFP4 calls (`None`: the shipped kernel / DNU3).
+pub fn set_dn_form(f: Option<DnForm>) {
+    let v = f.map_or(1, |f| 2 + DnForm::ALL.iter().position(|&g| g == f).unwrap() as u8);
+    DN_FORM.store(v, Ordering::Relaxed);
+}
+
+/// `INTARSIA_INK_MOE_DNV=<g1|r2|s16|r2s>` (lane ink-metal-mdown, opt-in): multi-row NVFP4 calls take that down form.
+/// Unset or unknown = the shipped kernel. The timing probes (`xc`, `r2x`) are refused here.
+pub fn dn_form() -> Option<DnForm> {
+    let v = DN_FORM.load(Ordering::Relaxed);
+    let v = if v == 0 {
+        let f = std::env::var("INTARSIA_INK_MOE_DNV").ok().and_then(|v| DnForm::parse(&v)).filter(|f| !f.probe_only());
+        let v = f.map_or(1, |f| 2 + DnForm::ALL.iter().position(|&g| g == f).unwrap() as u8);
+        DN_FORM.store(v, Ordering::Relaxed);
+        v
+    } else {
+        v
+    };
+    (v >= 2).then(|| DnForm::ALL[(v - 2) as usize])
 }
 
 /// `INTARSIA_INK_MOE_DNU3=1` (default off, lane ink-batch brief 35): the by-pair down of decode calls (T > 1 under the Auto
@@ -559,12 +645,18 @@ impl MetalBackend {
         let uni_dn = uni_gu;
         p.dims[5] = epi | if uni_dn { 4 } else { 0 } | if uni_dn { dec1_bits() } else { 0 };
         let yb = at(&sc, o_y);
-        let dnu3 = dnu3_enabled();
+        // the down form: a variant of lane ink-metal-mdown (NVFP4; ushort scales only on a 2-byte aligned scale binding),
+        // else DNU3 / the shipped kernel
+        let form = dn_form().filter(|f| !mx && (!f.s16() || s2.skip % 2 == 0));
+        let dnu3 = form.is_none() && dnu3_enabled();
         if dnu3 {
             DNU3_SERVED.fetch_add(1, Ordering::Relaxed);
         }
-        let dn = format!("ink_moe_dn_u{}_{fmt}_{al}", if dnu3 { "3" } else { "" });
-        let nb = h.div_ceil(DNU_ROWS);
+        let (dn, rl) = match form {
+            Some(f) => (format!("ink_moe_dnv_{}_{fmt}_{al}", f.name()), f.rows_per_lane()),
+            None => (format!("ink_moe_dn_u{}_{fmt}_{al}", if dnu3 { "3" } else { "" }), 1),
+        };
+        let nb = h.div_ceil(DNU_ROWS * rl);
         let g2 = if uni_dn {
             MTLSize { width: nb, height: pairs, depth: 1 }
         } else {
