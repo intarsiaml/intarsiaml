@@ -76,3 +76,31 @@ rows; the CUDA verify already takes P12 wo at every row count).
   (c8). So a higher cap is slower. The knob stays in the branch as a diagnostic only and the default is unchanged.
 - Arms ran in the order c4, c8, c6, and R = 2-4 (where the caps do not apply) differs by up to 1.7 % between arms. That
   is the run-to-run drift any gate must clear.
+
+## Slot C (fleetq #13096): two scheduling opt-ins, both NO-GO (code reverted)
+
+Both kept every threadgroup's work and only changed the launch grid, so they were bitwise. With both on, the Metal tests
+`inkmoe` 2/2, `inkling2_attn` 1/1 and `rows_exact` 11/11 passed.
+
+- **Attention row-fast** (stage 1 on the grid (row, kv head, split)): the bench moved by -1.4 % to +1.5 %, noise (swa ctx
+  4096 at 16 rows 152.0 -> 149.9 us; full ctx 32768 at 16 rows 3779 -> 3838 us). A full-attention KV at 16-32k context is
+  134 MB per layer, larger than the system cache, so launch order cannot share reads. Sharing them needs one K/V tile in
+  threadgroup memory used by all R queries: a new kernel that pays only on long context. Not started.
+- **MoE pair-fast** (union leaders on the pair-fastest grid): bench at 2-8 rows within run-to-run noise (base r2 vs upf
+  r1/r2: T = 4 208.2 vs 207.9 / 212.8 us, T = 8 378.1 vs 389.7 / 387.6 us).
+- The real-model arms in slot C are not used. They ran base < both < rf ~ upf < base2 with 7 % drift between the two base
+  runs (endor's GPU clock follows its power history), and they had 30 s gaps and no power matching. Later slots use flip3's
+  ABBA order, 45 s gaps and macmon.
+- The first bench run of a slot is 20-40 % slow at 4-8 rows (slot C base r1). Later slots run a warm-up and drop it.
+
+## Where the MoE time goes (slot A, bytes against time)
+
+NVFP4 expert visits run at 360-420 GB/s at 2-8 rows against 478 at one row and ~520 peak; MXFP8 reaches 506-518 at every
+row count. The gap to 520 GB/s, weighted by the R mix above, is about 51 us a visit, **~2.4 ms a pass (~8 % of decode)**.
+It has two parts:
+
+- **(a) Re-reads at 5+ rows.** A union leader serves at most `INK_XR` = 4 pairs, so an expert picked by more pairs is read
+  again (31.4 reads for 27.9 experts at R = 8 on the routing file). About 0.45 ms a pass at the R mix, all at R >= 5.
+- **(b) Multi-row efficiency.** At 2-4 rows there are no re-reads, and the calls still run at 415-423 GB/s. Down was
+  latency-bound at ~366-390 GB/s in lane ink-d1row, and its geometry retune there changed bits.
+

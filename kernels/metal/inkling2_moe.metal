@@ -376,10 +376,7 @@ inline void ink_gu_impl(device const ushort* x, device const int* ids, device co
                         uint sg, uint lane) {
     const uint E = p.b, K = p.c, H = p.d, I = p.e, P = p.a * p.c;
     const bool uni = (p.f & 4u) != 0u;
-    // lane ink-metal-verify (p.f bit 128, INTARSIA_INK_MOE_UPF): union leaders on the pair-fastest grid (pairs, I / 16), so the
-    // leaders of one expert read its rows about the same time; the work of every threadgroup is unchanged (same bits)
-    const bool rbx = uni && (p.f & 128u) == 0u;
-    const uint rb = rbx ? tg.x : tg.y, pr = rbx ? tg.y : tg.x;
+    const uint rb = uni ? tg.x : tg.y, pr = uni ? tg.y : tg.x;
     uint e, rows;
     uint pl[XR];
     if (!ink_lead<XR>(ids, P, E, pr, uni, lane, e, rows, pl)) return;  // uniform over the threadgroup
@@ -495,16 +492,15 @@ inline float ink_dn_row(device const uchar* wr, device const uchar* sr, device c
 // down per pair. Union: grid (H / 32, pairs), else (pairs, H / 32). y [T*K, H] bf16 by pair. NB: chunks a lane loads
 // ahead per step (INK_NB; 3 in the ink_moe_dn_u3_* instances, lane ink-batch brief 35); chunk order and fma chain per
 // pair do not depend on it.
-template <uint FMT, bool A16, uint NB = INK_NB>
+template <uint FMT, bool A16, uint NB = INK_NB, uint XR = INK_XR>
 inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device const uchar* w2, device const uchar* s2,
                           device const float* gsc, device ushort* y, constant OpP& p, uint2 tg, uint sg, uint lane) {
     const uint E = p.b, H = p.d, I = p.e, P = p.a * p.c;
     const bool uni = (p.f & 4u) != 0u;
-    const bool nbx = uni && (p.f & 128u) == 0u;  // p.f bit 128: the pair-fastest grid under union too (ink_gu_impl)
-    const uint nb = nbx ? tg.x : tg.y, pr = nbx ? tg.y : tg.x;
+    const uint nb = uni ? tg.x : tg.y, pr = uni ? tg.y : tg.x;
     uint e, rows;
-    uint pl[INK_XR];
-    if (!ink_lead<INK_XR>(ids, P, E, pr, uni, lane, e, rows, pl)) return;
+    uint pl[XR];
+    if (!ink_lead<XR>(ids, P, E, pr, uni, lane, e, rows, pl)) return;
     const uint n = nb * (INK_SG * 32u / INK_LD) + sg * (32u / INK_LD) + lane / INK_LD, li = lane % INK_LD;
     const uint nn = min(n, H - 1u);
     constexpr uint WB = FMT == 0 ? 16u : 32u, SB = FMT == 0 ? 2u : 1u;
@@ -516,8 +512,8 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
     if ((p.f & 8u) != 0u && rows >= ((p.f >> 4) & 7u)) {
         // each chunk loaded and decoded once for all served pairs (lane ink-batch): per pair the chain and the shuffle
         // reduction of ink_dn_row, unchanged
-        float s[INK_XR];
-        for (uint q = 0; q < INK_XR; ++q) s[q] = 0.f;
+        float s[XR];
+        for (uint q = 0; q < XR; ++q) s[q] = 0.f;
         uint c = li;
         for (; c + (NB - 1u) * INK_LD < nc; c += NB * INK_LD) {
             InkChunk<FMT> kw[NB];
@@ -526,7 +522,7 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
             _Pragma("clang loop unroll(full)")
             for (uint j = 0; j < NB; ++j) {
                 const InkDec<FMT> d = ink_decode<FMT>(kw[j]);
-                for (uint q = 0; q < INK_XR; ++q) {
+                for (uint q = 0; q < XR; ++q) {
                     if (q >= rows) break;
                     uint xw[16];
                     ink_xload<true>(h + (ulong)pl[q] * I, c + j * INK_LD, xw);
@@ -536,14 +532,14 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
         }
         for (; c < nc; c += INK_LD) {
             const InkDec<FMT> d = ink_decode<FMT>(ink_load<FMT, A16>(wr, sr, c));
-            for (uint q = 0; q < INK_XR; ++q) {
+            for (uint q = 0; q < XR; ++q) {
                 if (q >= rows) break;
                 uint xw[16];
                 ink_xload<true>(h + (ulong)pl[q] * I, c, xw);
                 s[q] = ink_dec_dot<FMT>(d, xw, s[q]);
             }
         }
-        for (uint q = 0; q < INK_XR; ++q) {
+        for (uint q = 0; q < XR; ++q) {
             if (q >= rows) break;
             float t = s[q];
             t += simd_shuffle_xor(t, 1);
@@ -552,7 +548,7 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
         }
         return;
     }
-    for (uint q = 0; q < INK_XR; ++q) {
+    for (uint q = 0; q < XR; ++q) {
         if (q >= rows) break;
         const float t = ink_dn_row<FMT, A16, NB>(wr, sr, h + (ulong)pl[q] * I, nc, li);
         if (li == 0u && n < H) y[(ulong)pl[q] * H + n] = f2bf(t * g2);
@@ -623,13 +619,14 @@ inline void ink_gather_impl(device const ushort* y, device const int* ids, devic
         ink_gu_impl<FMT, A16, AX, XR>(x, ids, wts, w13, s13, gsc, h, p, tg, sg, lane);                                  \
     }
 #define INK_DN_U(NAME, FMT, A16) INK_DN_U_NB(NAME, FMT, A16, INK_NB)
-#define INK_DN_U_NB(NAME, FMT, A16, NB)                                                                                 \
+#define INK_DN_U_NB(NAME, FMT, A16, NB) INK_DN_U_NBX(NAME, FMT, A16, NB, INK_XR)
+#define INK_DN_U_NBX(NAME, FMT, A16, NB, XR)                                                                                 \
     kernel void NAME(device const ushort* h [[buffer(0)]], device const int* ids [[buffer(1)]],                        \
                      device const uchar* w2 [[buffer(2)]], device const uchar* s2 [[buffer(3)]],                        \
                      device const float* gsc [[buffer(4)]], device ushort* y [[buffer(5)]],                             \
                      constant OpP& p [[buffer(6)]], uint2 tg [[threadgroup_position_in_grid]],                          \
                      uint sg [[simdgroup_index_in_threadgroup]], uint lane [[thread_index_in_simdgroup]]) {             \
-        ink_dn_u_impl<FMT, A16, NB>(h, ids, w2, s2, gsc, y, p, tg, sg, lane);                                           \
+        ink_dn_u_impl<FMT, A16, NB, XR>(h, ids, w2, s2, gsc, y, p, tg, sg, lane);                                           \
     }
 #define INK_DN_F(NAME, FMT, A16, OUT) INK_DN_F_NB(NAME, FMT, A16, OUT, INK_NB)
 #define INK_DN_F_NB(NAME, FMT, A16, OUT, NB)                                                                            \
@@ -679,6 +676,21 @@ INK_DN_U_NB(ink_moe_dn_u3_nv_a, 0, true, 3u)
 INK_DN_U_NB(ink_moe_dn_u3_nv_u, 0, false, 3u)
 INK_DN_U_NB(ink_moe_dn_u3_mx_a, 1, true, 3u)
 INK_DN_U_NB(ink_moe_dn_u3_mx_u, 1, false, 3u)
+
+// union leaders serving up to 8 pairs (`INTARSIA_INK_MOE_XR8`, lane ink-metal-verify): an expert picked by 5..8 pairs is
+// read once instead of twice; per pair the chunk order, fma chain and reduction are unchanged (same bits)
+INK_GU_XR(ink_moe_gu8_nv_a_x, 0, true, true, 8u)
+INK_GU_XR(ink_moe_gu8_nv_a, 0, true, false, 8u)
+INK_GU_XR(ink_moe_gu8_nv_u_x, 0, false, true, 8u)
+INK_GU_XR(ink_moe_gu8_nv_u, 0, false, false, 8u)
+INK_GU_XR(ink_moe_gu8_mx_a_x, 1, true, true, 8u)
+INK_GU_XR(ink_moe_gu8_mx_a, 1, true, false, 8u)
+INK_GU_XR(ink_moe_gu8_mx_u_x, 1, false, true, 8u)
+INK_GU_XR(ink_moe_gu8_mx_u, 1, false, false, 8u)
+INK_DN_U_NBX(ink_moe_dn_u8_nv_a, 0, true, INK_NB, 8u)
+INK_DN_U_NBX(ink_moe_dn_u8_nv_u, 0, false, INK_NB, 8u)
+INK_DN_U_NBX(ink_moe_dn_u8_mx_a, 1, true, INK_NB, 8u)
+INK_DN_U_NBX(ink_moe_dn_u8_mx_u, 1, false, INK_NB, 8u)
 
 #define INK_GATHER(NAME, OUT)                                                                                           \
     kernel void NAME(device const ushort* y [[buffer(0)]], device const int* ids [[buffer(1)]],                        \
