@@ -64,6 +64,14 @@ const KV_WRITE: &str = "ink_kv_write_bf16";
 pub const MAX_SPLIT: usize = 32;
 const SPLIT_KEYS: usize = 64;
 
+/// `INTARSIA_INK_ATTN_ROWFAST=1` (lane ink-metal-verify, opt-in): a multi-row `rel_sink_attn_bf16` call launches stage 1 on
+/// the grid (row, kv head, split) instead of (kv head, split, row), so the rows of one (kv head, split) run side by side
+/// and read its keys about the same time. Scheduling only: every threadgroup does the same work (same bits). Read once.
+fn rowfast(t: usize) -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    t > 1 && *ON.get_or_init(|| std::env::var("INTARSIA_INK_ATTN_ROWFAST").is_ok_and(|v| v.trim() == "1"))
+}
+
 /// Keys per split of the split policy: `INTARSIA_INK_SPLIT_KEYS` (diagnostic for sweeps; it changes the rounding order of
 /// every call alike, so rows stay exact) or `SPLIT_KEYS`.
 fn split_keys() -> usize {
@@ -386,7 +394,7 @@ impl MetalBackend {
             cr: u(cr, "Cr")?,
             pos0: u(a.pos0, "pos0")?,
             use_dev,
-            flags: if ring { 2 } else { 0 } | if fused { 4 } else { 0 },
+            flags: if ring { 2 } else { 0 } | if fused { 4 } else { 0 } | if rowfast(t) { 256 } else { 0 },
             window: u(a.window, "window")?,
             nq: u(i[6].shape[1], "Nq")?,
             scale: a.scale,
@@ -402,7 +410,8 @@ impl MetalBackend {
         let comb = self.ink_pso(COMB)?;
         let wr = self.ink_pso(KV_WRITE)?;
         self.with_encoder(|enc| {
-            encode_tg(enc, s1, &[&q, &kn, &vn, &kc, &vc, &rel, &pq, &out, &pos_b, &sc], &p, Some((hk, gy, t, NSG * 32)), 0, &[tb]);
+            let grid = if p.flags & 256 != 0 { (t, hk, gy, NSG * 32) } else { (hk, gy, t, NSG * 32) };
+            encode_tg(enc, s1, &[&q, &kn, &vn, &kc, &vc, &rel, &pq, &out, &pos_b, &sc], &p, Some(grid), 0, &[tb]);
             if gy > 1 {
                 encode(enc, comb, &[&pq, &out, &pos_b, &sc], &p, Some((h, t, 1, d.max(32).next_multiple_of(32))), 0);
             }

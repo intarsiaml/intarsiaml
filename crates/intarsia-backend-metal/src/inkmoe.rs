@@ -118,6 +118,14 @@ const MAX_K: usize = 32;
 /// Union gate+up / down (lane ink-batch): leaders serving at least n pairs decode each weight chunk once for all of them
 /// (flag bit 3, n in bits 4..6); the same bits. Default n = 2 (docs/results/2026-11-21-inkling2-batch.md section 31);
 /// `INTARSIA_INK_MOE_DEC1=<n>` (1..=4) sets n, `=0` turns it off.
+/// `INTARSIA_INK_MOE_UPF=1` (lane ink-metal-verify, opt-in): multi-row union calls launch gate/up and down on the
+/// pair-fastest grid, so the leaders that serve one expert (one per `INK_XR` pairs) read its rows about the same time.
+/// Scheduling only: every threadgroup does the same work (same bits). Read once.
+fn upf_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("INTARSIA_INK_MOE_UPF").is_ok_and(|v| v.trim() == "1"))
+}
+
 fn dec1_bits() -> u32 {
     static B: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *B.get_or_init(|| match std::env::var("INTARSIA_INK_MOE_DEC1").ok().and_then(|v| v.parse::<u32>().ok()) {
@@ -531,10 +539,11 @@ impl MetalBackend {
             Policy::UnionFused => (true, true),
         };
         // gate + up
-        p.dims[5] = epi | if uni_gu { 4 } else { 0 } | if uni_gu { dec1_bits() } else { 0 };
+        let upf = uni_gu && t > 1 && upf_enabled();
+        p.dims[5] = epi | if uni_gu { 4 } else { 0 } | if uni_gu { dec1_bits() } else { 0 } | if upf { 128 } else { 0 };
         let gu = format!("ink_moe_gu{}_{fmt}_{al}{}", if t1 { "1" } else { "" }, if ax { "_x" } else { "" });
         let rb = inter.div_ceil(GU_ROWS);
-        let g1 = if uni_gu {
+        let g1 = if uni_gu && !upf {
             MTLSize { width: rb, height: pairs, depth: 1 }
         } else {
             MTLSize { width: pairs, height: rb, depth: 1 }
@@ -557,7 +566,7 @@ impl MetalBackend {
             return self.ink_dispatch(&dn, &[&hb, &ib, &wb, &w2, &s2, &gb, &ob], &p, g2, dnf_threads());
         }
         let uni_dn = uni_gu;
-        p.dims[5] = epi | if uni_dn { 4 } else { 0 } | if uni_dn { dec1_bits() } else { 0 };
+        p.dims[5] = epi | if uni_dn { 4 } else { 0 } | if uni_dn { dec1_bits() } else { 0 } | if upf { 128 } else { 0 };
         let yb = at(&sc, o_y);
         let dnu3 = dnu3_enabled();
         if dnu3 {
@@ -565,7 +574,7 @@ impl MetalBackend {
         }
         let dn = format!("ink_moe_dn_u{}_{fmt}_{al}", if dnu3 { "3" } else { "" });
         let nb = h.div_ceil(DNU_ROWS);
-        let g2 = if uni_dn {
+        let g2 = if uni_dn && !upf {
             MTLSize { width: nb, height: pairs, depth: 1 }
         } else {
             MTLSize { width: pairs, height: nb, depth: 1 }

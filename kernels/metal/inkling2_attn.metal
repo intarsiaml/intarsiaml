@@ -506,7 +506,10 @@ template <uint GP>
     device const ushort* pq = pq_ + p.sk[6];
     device ushort* out = out_ + p.sk[7];
 
-    const uint kvh = tg.x, split = tg.y, t = tg.z;
+    // lane ink-metal-verify (p.flags bit 256, INTARSIA_INK_ATTN_ROWFAST): grid (row, kv head, split), the rows of one
+    // (kv head, split) adjacent so they read its keys about the same time; every threadgroup's work is unchanged (same bits)
+    const bool rf = (p.flags & 256u) != 0;
+    const uint kvh = rf ? tg.y : tg.x, split = rf ? tg.z : tg.y, t = rf ? tg.x : tg.z;
     const uint D = p.d, H = p.h, Hk = p.hk, E = p.e, Cr = p.cr;
     const bool ring = (p.flags & 2u) != 0;
     const uint pos0 = ink_pos0(p, pos);

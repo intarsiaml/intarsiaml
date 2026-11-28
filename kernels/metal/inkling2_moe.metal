@@ -376,7 +376,10 @@ inline void ink_gu_impl(device const ushort* x, device const int* ids, device co
                         uint sg, uint lane) {
     const uint E = p.b, K = p.c, H = p.d, I = p.e, P = p.a * p.c;
     const bool uni = (p.f & 4u) != 0u;
-    const uint rb = uni ? tg.x : tg.y, pr = uni ? tg.y : tg.x;
+    // lane ink-metal-verify (p.f bit 128, INTARSIA_INK_MOE_UPF): union leaders on the pair-fastest grid (pairs, I / 16), so the
+    // leaders of one expert read its rows about the same time; the work of every threadgroup is unchanged (same bits)
+    const bool rbx = uni && (p.f & 128u) == 0u;
+    const uint rb = rbx ? tg.x : tg.y, pr = rbx ? tg.y : tg.x;
     uint e, rows;
     uint pl[XR];
     if (!ink_lead<XR>(ids, P, E, pr, uni, lane, e, rows, pl)) return;  // uniform over the threadgroup
@@ -497,7 +500,8 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
                           device const float* gsc, device ushort* y, constant OpP& p, uint2 tg, uint sg, uint lane) {
     const uint E = p.b, H = p.d, I = p.e, P = p.a * p.c;
     const bool uni = (p.f & 4u) != 0u;
-    const uint nb = uni ? tg.x : tg.y, pr = uni ? tg.y : tg.x;
+    const bool nbx = uni && (p.f & 128u) == 0u;  // p.f bit 128: the pair-fastest grid under union too (ink_gu_impl)
+    const uint nb = nbx ? tg.x : tg.y, pr = nbx ? tg.y : tg.x;
     uint e, rows;
     uint pl[INK_XR];
     if (!ink_lead<INK_XR>(ids, P, E, pr, uni, lane, e, rows, pl)) return;

@@ -177,6 +177,21 @@ pub(crate) fn verify_p12(backend: &str) -> bool {
     backend == "cuda" && on
 }
 
+/// `INTARSIA_INK_VERIFY_P12_ROWS=N` (lane ink-metal-verify, opt-in): on Metal a verify pass takes the P12 copies of the
+/// in-projection and wo at 1..=N rows (N clamped to `p12::DENSE_ROWS_MAX..=p12::ROWS_MAX`; the rows-exact P12 kernels are
+/// bitwise their bf16 twins at 1..=16 rows) instead of 1..=`DENSE_ROWS_MAX`. Unset (or unparsable) = `DENSE_ROWS_MAX`, no
+/// change. Other backends and non-verify calls ignore it. Read once.
+pub(crate) fn metal_verify_p12_rows() -> usize {
+    static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *N.get_or_init(|| {
+        let lo = crate::quant::p12::DENSE_ROWS_MAX;
+        std::env::var("INTARSIA_INK_VERIFY_P12_ROWS")
+            .ok()
+            .and_then(|v| v.trim().parse::<usize>().ok())
+            .map_or(lo, |n| n.clamp(lo, crate::quant::p12::ROWS_MAX))
+    })
+}
+
 /// Where a partial lives (see the module doc).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Loc {
@@ -1383,7 +1398,7 @@ impl Model {
                     let mut done = false;
                     // real i8 weights (lane ink-hip-i8) in the slot: 1..=i8row::DENSE_ROWS_MAX rows, so a verify pass (up to 16 rows) reads the
                     // same i8 weights as a one-row decode step (rows-exact: spec on == spec off); P12 keeps its own limit
-                    if let Some(p) = l.in_p12.as_ref().filter(|p| t <= if p.format == crate::quant::i8row::I8ROW { crate::quant::i8row::DENSE_ROWS_MAX } else { crate::quant::p12::in_proj_rows_max(self.backend.name()) }) {
+                    if let Some(p) = l.in_p12.as_ref().filter(|p| t <= if p.format == crate::quant::i8row::I8ROW { crate::quant::i8row::DENSE_ROWS_MAX } else if self.verifying() && self.backend.name() == "metal" { crate::quant::p12::in_proj_rows_max("metal").max(metal_verify_p12_rows()) } else { crate::quant::p12::in_proj_rows_max(self.backend.name()) }) {
                         let mut c = OpCall::new(Op::InkInProj, vec![xs(nx), p.parts[0].clone(), p.parts[1].clone()], vec![pq.clone(), pk.clone(), pv.clone()], OpAttrs::default());
                         c.exact_rows = self.verifying();
                         if self.registry.select(&c).is_ok() {
@@ -1557,7 +1572,13 @@ impl Model {
                 // the P12 copy (lossless, INTARSIA_INK_PACK12) on 1..=DENSE_ROWS_MAX rows (a CUDA verify pass: 1..=ROWS_MAX under
                 // INTARSIA_INK_VERIFY_P12) where the backend admits it, else wo as loaded (the same bits)
                 let mut done = false;
-                let wo_max = if self.verifying() && verify_p12(self.backend.name()) { crate::quant::p12::ROWS_MAX } else { crate::quant::p12::DENSE_ROWS_MAX };
+                let wo_max = if self.verifying() && verify_p12(self.backend.name()) {
+                    crate::quant::p12::ROWS_MAX
+                } else if self.verifying() && self.backend.name() == "metal" {
+                    metal_verify_p12_rows()
+                } else {
+                    crate::quant::p12::DENSE_ROWS_MAX
+                };
                 if let Some(p) = l.wo_p12.as_ref().filter(|p| t <= if p.format == crate::quant::i8row::I8ROW { crate::quant::i8row::DENSE_ROWS_MAX } else { wo_max }) {
                     let mut c = p.call(o.clone(), aproj.clone());
                     c.exact_rows = self.verifying();

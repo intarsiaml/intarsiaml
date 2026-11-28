@@ -1248,7 +1248,12 @@ fn spec_verify(
     let mut ids = Vec::with_capacity(1 + drafts.len());
     ids.push(last);
     ids.extend_from_slice(drafts);
+    // lane ink-metal-verify: `INTARSIA_SPEC_TRACE=1` times the verify pass (host wall, encode to the ids' download)
+    let t = crate::spec::trace_enabled().then(std::time::Instant::now);
     let out = model.forward_verify(st, &ids)?;
+    if let Some(t) = t {
+        eprintln!("spec: verify rows {} pos {len0} {:.3} ms", ids.len(), t.elapsed().as_secs_f64() * 1e3);
+    }
     spec_accept(model, st, len0, drafts, out, generated, min_tokens, stop_ids)
 }
 

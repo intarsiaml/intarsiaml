@@ -1,0 +1,85 @@
+fleetq: #13092 running on endor: docs/results/2026-11-28-inkling2-metal-verify/raw/slotB.sh
+slot B start 16:25:28 binary md5 8307615893a247707ee196b2ff5f12b6
+t-c4 rc 0 t+83s | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+t-c8 rc 0 t+162s | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+t-c6 rc 0 t+241s | spec: verify passes=1195 proposed=4244 accepted=3030 (acceptance 71.4%, 3.54 tokens per pass)
+
+all: median ms (n)
+| R | t-c4.err | t-c6.err | t-c8.err |
+|---|---:|---:|---:|
+| 2 | 16.801 (261) | 17.076 (261) | 17.154 (261) |
+| 3 | 18.852 (232) | 19.141 (232) | 19.305 (232) |
+| 4 | 20.871 (200) | 21.316 (200) | 21.400 (200) |
+| 5 | 23.557 (127) | 23.721 (127) | 23.985 (127) |
+| 6 | 25.055 (74) | 25.701 (74) | 25.818 (74) |
+| 7 | 27.126 (66) | 27.694 (66) | 28.335 (66) |
+| 8 | 28.725 (235) | 29.179 (235) | 30.092 (235) |
+
+pos<2k: median ms (n)
+| R | t-c4.err | t-c6.err | t-c8.err |
+|---|---:|---:|---:|
+| 2 | 16.748 (231) | 17.035 (231) | 17.088 (231) |
+| 3 | 18.784 (209) | 19.090 (209) | 19.223 (209) |
+| 4 | 20.691 (170) | 21.150 (170) | 21.238 (170) |
+| 5 | 23.345 (110) | 23.477 (110) | 23.757 (110) |
+| 6 | 24.908 (66) | 25.441 (66) | 25.682 (66) |
+| 7 | 27.013 (57) | 27.551 (57) | 27.994 (57) |
+| 8 | 28.295 (207) | 28.956 (207) | 29.788 (207) |
+
+2k-8k: median ms (n)
+| R | t-c4.err | t-c6.err | t-c8.err |
+|---|---:|---:|---:|
+| 2 | 18.758 (12) | 18.814 (12) | 18.762 (12) |
+| 3 | 22.028 (5) | 22.156 (5) | 21.510 (5) |
+| 4 | 24.474 (14) | 24.229 (14) | 23.994 (14) |
+| 5 | 27.510 (4) | 26.656 (4) | 26.396 (4) |
+| 6 | 28.967 (4) | 29.050 (4) | 29.211 (4) |
+| 7 | 30.864 (6) | 30.381 (6) | 30.732 (6) |
+| 8 | 34.943 (18) | 34.466 (18) | 34.434 (18) |
+
+>=8k: median ms (n)
+| R | t-c4.err | t-c6.err | t-c8.err |
+|---|---:|---:|---:|
+| 2 | 20.184 (18) | 20.500 (18) | 20.452 (18) |
+| 3 | 23.683 (18) | 24.152 (18) | 23.954 (18) |
+| 4 | 26.857 (16) | 27.273 (16) | 27.089 (16) |
+| 5 | 30.480 (13) | 30.602 (13) | 30.587 (13) |
+| 6 | 33.451 (4) | 33.355 (4) | 33.529 (4) |
+| 7 | 36.172 (3) | 37.233 (3) | 36.974 (3) |
+| 8 | 39.101 (10) | 39.801 (10) | 39.861 (10) |
+t-c4.err pos<2k fit: 12.863 + 2.065 * R ms
+t-c4.err: passes 1195, mean verify 22.876 ms
+t-c6.err pos<2k fit: 13.325 + 1.989 * R ms
+t-c6.err: passes 1195, mean verify 22.998 ms
+t-c8.err pos<2k fit: 13.031 + 2.164 * R ms
+t-c8.err: passes 1195, mean verify 23.419 ms
+| prompt | t-c4.err | t-c6.err | t-c8.err | n ids | equal |
+|---|---|---|---|---|---|
+| warm | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | [118, 118, 118] | yes |
+| count | 9f731a14cab02bab2f7960bc2d174e36 | 9f731a14cab02bab2f7960bc2d174e36 | 9f731a14cab02bab2f7960bc2d174e36 | [256, 256, 256] | yes |
+| story | aafa223d6c2e79d18ef6a2ccc004942c | aafa223d6c2e79d18ef6a2ccc004942c | aafa223d6c2e79d18ef6a2ccc004942c | [256, 256, 256] | yes |
+| code | c69d1438ab3e715feb93a0614ebddcfe | c69d1438ab3e715feb93a0614ebddcfe | c69d1438ab3e715feb93a0614ebddcfe | [256, 256, 256] | yes |
+| science | c69886a30db8cb48a594794709fced3f | c69886a30db8cb48a594794709fced3f | c69886a30db8cb48a594794709fced3f | [256, 256, 256] | yes |
+| chat_short_rnone | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | 0fb1b1c74d5e9ddffd7ae2be473a2d79 | [118, 118, 118] | yes |
+| chat_short_r0.9 | bafa02fc914c26a98f25341a199f67e6 | bafa02fc914c26a98f25341a199f67e6 | bafa02fc914c26a98f25341a199f67e6 | [166, 166, 166] | yes |
+| chat_system_rnone | 2e047c9d23a7c3cb7a14ed3515a8fd8c | 2e047c9d23a7c3cb7a14ed3515a8fd8c | 2e047c9d23a7c3cb7a14ed3515a8fd8c | [112, 112, 112] | yes |
+| chat_system_r0.9 | 950581666ec1f8b26af9b9a7f3bf9d21 | 950581666ec1f8b26af9b9a7f3bf9d21 | 950581666ec1f8b26af9b9a7f3bf9d21 | [177, 177, 177] | yes |
+| chat_multiturn_rnone | da08dae58a2c4ecd130ecbf696d8ec39 | da08dae58a2c4ecd130ecbf696d8ec39 | da08dae58a2c4ecd130ecbf696d8ec39 | [256, 256, 256] | yes |
+| chat_multiturn_r0.9 | d0f2386770d25811fe579892f43d3a55 | d0f2386770d25811fe579892f43d3a55 | d0f2386770d25811fe579892f43d3a55 | [256, 256, 256] | yes |
+| chat_reasoning_rnone | 885043ee62196b74f27ba725e9fe5296 | 885043ee62196b74f27ba725e9fe5296 | 885043ee62196b74f27ba725e9fe5296 | [256, 256, 256] | yes |
+| chat_reasoning_r0.9 | a7a78af1faf1d7101a1c433970bd1f28 | a7a78af1faf1d7101a1c433970bd1f28 | a7a78af1faf1d7101a1c433970bd1f28 | [256, 256, 256] | yes |
+| len1k | 63defc0c58e9e77dbedff4698364d473 | 63defc0c58e9e77dbedff4698364d473 | 63defc0c58e9e77dbedff4698364d473 | [256, 256, 256] | yes |
+| len4k | 9e85ba1117e4a6a6cc12c5c917532e7f | 9e85ba1117e4a6a6cc12c5c917532e7f | 9e85ba1117e4a6a6cc12c5c917532e7f | [256, 256, 256] | yes |
+| len16k | 89994b876223335763b2004d0d281157 | 89994b876223335763b2004d0d281157 | 89994b876223335763b2004d0d281157 | [256, 256, 256] | yes |
+| long_prose_300 | 48e9581f3a061afd95c9758bc52a4a21 | 48e9581f3a061afd95c9758bc52a4a21 | 48e9581f3a061afd95c9758bc52a4a21 | [256, 256, 256] | yes |
+| long_prose_700 | ac7a983cf9dbe5af656a2f00990a5c3d | ac7a983cf9dbe5af656a2f00990a5c3d | ac7a983cf9dbe5af656a2f00990a5c3d | [256, 256, 256] | yes |
+| code_tests | b276399d26be4c919ddb50e8139d3301 | b276399d26be4c919ddb50e8139d3301 | b276399d26be4c919ddb50e8139d3301 | [256, 256, 256] | yes |
+== g3.json goldens on c8 (code c69d1438.., len4k 9e85ba11.., len16k 89994b87..), 256 tokens, --ignore-eos
+g-c8 rc 0 t+259s
+| prompt | g-c8.err | n ids | equal |
+|---|---|---|---|
+| code | c69d1438ab3e715feb93a0614ebddcfe | [256] | yes |
+| len4k | 9e85ba1117e4a6a6cc12c5c917532e7f | [256] | yes |
+| len16k | 89994b876223335763b2004d0d281157 | [256] | yes |
+slot B end 16:29:47 t+259s
+fleetq: #13092 done (exit 0)
