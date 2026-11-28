@@ -1,0 +1,21 @@
+== NVFP4 experts, 5 layer copies of 573 MB
+nv T=    2 Auto         all          141.1 us/call (min    140.8)  union  12.7 experts   402.1 GB/s
+nv T=    2 Union        all          144.6 us/call (min    143.9)  union  12.7 experts   392.4 GB/s
+nv T=    2 Pair         all          142.1 us/call (min    141.3)  union  12.7 experts   399.2 GB/s
+nv T=    2 Fused        all          139.2 us/call (min    138.8)  union  12.7 experts   407.6 GB/s
+nv T=    2 UnionFused   all          141.1 us/call (min    140.0)  union  12.7 experts   402.0 GB/s
+nv T=    4 Auto         all          212.8 us/call (min    212.5)  union  19.0 experts   399.1 GB/s
+nv T=    4 Union        all          212.3 us/call (min    211.8)  union  19.0 experts   400.0 GB/s
+nv T=    4 Pair         all          224.4 us/call (min    223.9)  union  19.0 experts   378.4 GB/s
+nv T=    4 Fused        all          221.6 us/call (min    221.3)  union  19.0 experts   383.1 GB/s
+nv T=    4 UnionFused   all          210.5 us/call (min    209.7)  union  19.0 experts   403.4 GB/s
+nv T=    6 Auto         all          285.3 us/call (min    283.6)  union  25.9 experts   405.9 GB/s
+nv T=    6 Union        all          287.1 us/call (min    284.2)  union  25.9 experts   403.4 GB/s
+nv T=    6 Pair         all          325.4 us/call (min    325.0)  union  25.9 experts   355.8 GB/s
+nv T=    6 Fused        all          330.8 us/call (min    326.4)  union  25.9 experts   350.1 GB/s
+nv T=    6 UnionFused   all          309.8 us/call (min    304.5)  union  25.9 experts   373.8 GB/s
+nv T=    8 Auto         all          387.6 us/call (min    374.3)  union  26.8 experts   309.9 GB/s
+nv T=    8 Union        all          425.8 us/call (min    406.6)  union  26.8 experts   282.1 GB/s
+nv T=    8 Pair         all          542.0 us/call (min    500.9)  union  26.8 experts   221.6 GB/s
+nv T=    8 Fused        all          568.3 us/call (min    561.6)  union  26.8 experts   211.3 GB/s
+nv T=    8 UnionFused   all          504.6 us/call (min    474.5)  union  26.8 experts   238.0 GB/s

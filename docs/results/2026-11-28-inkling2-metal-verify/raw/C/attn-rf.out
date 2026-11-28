@@ -1,0 +1,20 @@
+16 launches (distinct operands) per command buffer, 40 reps; GPU us per launch: median p10 p90
+floor: add_bf16 x32                              0.94     0.92     1.18
+swa  ctx    512 rows    1: prologue    10.50  attn    16.40 (16.31..16.74)  pair/visit    30.47  fused    20.39
+swa  ctx    512 rows    4: prologue    10.54  attn    28.33 (28.19..28.89)  pair/visit    42.02  fused    32.78
+swa  ctx    512 rows   16: prologue    15.11  attn    80.75 (80.65..81.11)  pair/visit    98.38  fused   121.52
+swa  ctx   4096 rows    1: prologue    10.55  attn    20.49 (20.38..20.90)  pair/visit    35.35  fused    25.88
+swa  ctx   4096 rows    4: prologue    10.52  attn    45.03 (44.73..46.97)  pair/visit    59.69  fused    55.64
+swa  ctx   4096 rows   16: prologue    15.19  attn   149.87 (148.70..151.45)  pair/visit   169.71  fused   198.79
+swa  ctx  32768 rows    1: prologue    12.43  attn    22.74 (21.57..24.11)  pair/visit    35.56  fused    26.64
+swa  ctx  32768 rows    4: prologue    10.49  attn    46.74 (45.05..48.34)  pair/visit    60.65  fused    57.36
+swa  ctx  32768 rows   16: prologue    15.55  attn   149.99 (147.75..150.98)  pair/visit   178.27  fused   202.81
+full ctx    512 rows    1: prologue    11.85  attn    17.14 (16.91..18.05)  pair/visit    32.79  fused    21.37
+full ctx    512 rows    4: prologue    11.30  attn    28.74 (28.28..29.17)  pair/visit    44.48  fused    34.79
+full ctx    512 rows   16: prologue    15.95  attn    83.39 (82.54..84.21)  pair/visit   102.62  fused   130.22
+full ctx   4096 rows    1: prologue    10.94  attn    62.80 (62.47..64.79)  pair/visit    79.22  fused    68.42
+full ctx   4096 rows    4: prologue    10.93  attn   154.16 (151.33..155.59)  pair/visit   175.96  fused   168.48
+full ctx   4096 rows   16: prologue    15.65  attn   524.37 (507.74..540.67)  pair/visit   610.42  fused   772.34
+full ctx  32768 rows    1: prologue    11.01  attn   341.33 (339.62..343.47)  pair/visit   358.91  fused   385.82
+full ctx  32768 rows    4: prologue    11.03  attn   978.84 (973.06..1013.13)  pair/visit  1035.37  fused  1104.41
+full ctx  32768 rows   16: prologue    15.84  attn  3837.83 (3778.43..4046.59)  pair/visit  4815.26  fused  5306.36

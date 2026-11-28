@@ -1,0 +1,74 @@
+| what | T | us per call (median) | p10 | p90 |
+|---|---:|---:|---:|---:|
+| router pair (logits_bf16_gemv + moe_route_f32) | 1 | 10.06 | 10.05 | 10.09 |
+| ink_route_bf16 (fused) | 1 | 5.97 | 5.96 | 5.98 |
+| loop_blend S=3 (4 dispatches): off | 1 | 25.08 | 24.98 | 25.29 |
+| loop_blend S=3 (4 dispatches): norm_c | 1 | 19.79 | 19.70 | 19.89 |
+| loop_blend S=1 (4 dispatches): off | 1 | 20.36 | 20.26 | 20.56 |
+| loop_blend S=1 (4 dispatches): norm_c | 1 | 14.95 | 14.83 | 15.21 |
+| conv_mix attn side, plain: off | 1 | 8.71 | 8.70 | 8.74 |
+| conv_mix attn side, plain: hoist | 1 | 6.40 | 6.38 | 6.43 |
+| conv_mix attn side, blend S=1: off | 1 | 28.11 | 28.04 | 28.34 |
+| conv_mix attn side, blend S=1: hoist | 1 | 25.56 | 25.51 | 25.96 |
+| conv_mix attn side, blend S=1: norm_c | 1 | 22.70 | 22.58 | 22.83 |
+| conv_mix attn side, blend S=1: hoist + norm_c | 1 | 20.15 | 20.09 | 20.26 |
+| conv_mix mlp side, plain (Q 3): off | 1 | 11.54 | 11.53 | 11.58 |
+| conv_mix mlp side, plain (Q 3): hoist | 1 | 10.43 | 10.42 | 10.45 |
+| conv_mix mlp side, blend S=3: off | 1 | 36.20 | 36.07 | 36.48 |
+| conv_mix mlp side, blend S=3: hoist | 1 | 36.36 | 36.29 | 36.84 |
+| conv_mix mlp side, blend S=3: norm_c | 1 | 31.17 | 30.94 | 31.24 |
+| conv_mix mlp side, blend S=3: hoist + norm_c | 1 | 31.29 | 31.24 | 31.53 |
+| router pair (logits_bf16_gemv_rows + moe_route_f32) | 4 | 10.82 | 10.81 | 10.84 |
+| ink_route_bf16 (fused) | 4 | 6.24 | 6.24 | 6.25 |
+| loop_blend S=3 (4 dispatches): off | 4 | 30.62 | 30.59 | 31.28 |
+| loop_blend S=3 (4 dispatches): norm_c | 4 | 25.59 | 25.56 | 26.33 |
+| loop_blend S=1 (4 dispatches): off | 4 | 24.96 | 24.93 | 24.99 |
+| loop_blend S=1 (4 dispatches): norm_c | 4 | 19.95 | 19.89 | 20.12 |
+| conv_mix attn side, plain: off | 4 | 8.90 | 8.89 | 8.91 |
+| conv_mix attn side, plain: hoist | 4 | 6.54 | 6.53 | 6.57 |
+| conv_mix attn side, blend S=1: off | 4 | 31.61 | 31.56 | 31.66 |
+| conv_mix attn side, blend S=1: hoist | 4 | 29.91 | 29.84 | 30.04 |
+| conv_mix attn side, blend S=1: norm_c | 4 | 26.49 | 26.43 | 26.57 |
+| conv_mix attn side, blend S=1: hoist + norm_c | 4 | 24.60 | 24.55 | 24.79 |
+| conv_mix mlp side, plain (Q 3): off | 4 | 11.88 | 11.87 | 11.90 |
+| conv_mix mlp side, plain (Q 3): hoist | 4 | 10.71 | 10.70 | 10.74 |
+| conv_mix mlp side, blend S=3: off | 4 | 40.60 | 40.55 | 40.68 |
+| conv_mix mlp side, blend S=3: hoist | 4 | 41.19 | 41.13 | 41.28 |
+| conv_mix mlp side, blend S=3: norm_c | 4 | 35.03 | 35.00 | 35.10 |
+| conv_mix mlp side, blend S=3: hoist + norm_c | 4 | 36.30 | 36.17 | 36.47 |
+| router pair (logits_bf16_gemv_rows + moe_route_f32) | 5 | 11.34 | 11.32 | 11.37 |
+| ink_route_bf16 (fused) | 5 | 6.59 | 6.58 | 6.60 |
+| loop_blend S=3 (4 dispatches): off | 5 | 31.00 | 30.97 | 31.11 |
+| loop_blend S=3 (4 dispatches): norm_c | 5 | 26.89 | 26.82 | 26.94 |
+| loop_blend S=1 (4 dispatches): off | 5 | 25.28 | 25.25 | 25.34 |
+| loop_blend S=1 (4 dispatches): norm_c | 5 | 20.13 | 20.09 | 20.23 |
+| conv_mix attn side, plain: off | 5 | 8.95 | 8.95 | 8.97 |
+| conv_mix attn side, plain: hoist | 5 | 6.56 | 6.55 | 6.57 |
+| conv_mix attn side, blend S=1: off | 5 | 31.93 | 31.85 | 31.99 |
+| conv_mix attn side, blend S=1: hoist | 5 | 30.08 | 30.01 | 30.13 |
+| conv_mix attn side, blend S=1: norm_c | 5 | 26.63 | 26.60 | 26.67 |
+| conv_mix attn side, blend S=1: hoist + norm_c | 5 | 25.14 | 25.07 | 25.32 |
+| conv_mix mlp side, plain (Q 3): off | 5 | 11.89 | 11.88 | 11.90 |
+| conv_mix mlp side, plain (Q 3): hoist | 5 | 10.73 | 10.72 | 10.75 |
+| conv_mix mlp side, blend S=3: off | 5 | 41.37 | 41.33 | 41.49 |
+| conv_mix mlp side, blend S=3: hoist | 5 | 42.05 | 41.86 | 42.84 |
+| conv_mix mlp side, blend S=3: norm_c | 5 | 36.04 | 35.91 | 36.14 |
+| conv_mix mlp side, blend S=3: hoist + norm_c | 5 | 37.87 | 37.79 | 38.03 |
+| router pair (logits_bf16_gemv_rows + moe_route_f32) | 8 | 15.39 | 15.36 | 15.79 |
+| ink_route_bf16 (fused) | 8 | 7.44 | 7.43 | 7.51 |
+| loop_blend S=3 (4 dispatches): off | 8 | 36.64 | 36.56 | 38.16 |
+| loop_blend S=3 (4 dispatches): norm_c | 8 | 32.58 | 32.52 | 32.75 |
+| loop_blend S=1 (4 dispatches): off | 8 | 26.93 | 26.87 | 27.92 |
+| loop_blend S=1 (4 dispatches): norm_c | 8 | 22.07 | 21.83 | 22.76 |
+| conv_mix attn side, plain: off | 8 | 9.10 | 8.97 | 9.20 |
+| conv_mix attn side, plain: hoist | 8 | 6.59 | 6.57 | 6.73 |
+| conv_mix attn side, blend S=1: off | 8 | 33.43 | 33.26 | 33.70 |
+| conv_mix attn side, blend S=1: hoist | 8 | 31.91 | 31.78 | 32.12 |
+| conv_mix attn side, blend S=1: norm_c | 8 | 28.51 | 28.39 | 28.73 |
+| conv_mix attn side, blend S=1: hoist + norm_c | 8 | 26.58 | 26.52 | 26.75 |
+| conv_mix mlp side, plain (Q 3): off | 8 | 12.04 | 12.01 | 12.23 |
+| conv_mix mlp side, plain (Q 3): hoist | 8 | 10.88 | 10.83 | 11.18 |
+| conv_mix mlp side, blend S=3: off | 8 | 46.58 | 46.44 | 47.07 |
+| conv_mix mlp side, blend S=3: hoist | 8 | 46.97 | 46.75 | 47.23 |
+| conv_mix mlp side, blend S=3: norm_c | 8 | 41.43 | 41.34 | 41.75 |
+| conv_mix mlp side, blend S=3: hoist + norm_c | 8 | 42.61 | 42.57 | 42.78 |
