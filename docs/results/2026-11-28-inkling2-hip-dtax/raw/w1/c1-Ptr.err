@@ -1,0 +1,830 @@
+DFlash2 drafter /models/Inkling-2-Mini-DFlash2 (k 4): loaded beside the DSpark default of recipe inkling2 on hip for greedy requests ([tuning.hip] dflash2_draft; sampled requests keep the DSpark draft; INTARSIA_SPEC_DFLASH2_DEFAULT=0 loads the DSpark default alone)
+--spec dflash --spec-draft <model dir> --spec-k 5: the DSpark default of recipe inkling2 on hip ([tuning.hip] mtp_default_k; greedy requests at one sequence; --spec off or INTARSIA_SPEC_DEFAULT=0 turns it off)
+prefill chunk 2048 (recipe inkling2, hip)
+P12 (INTARSIA_INK_PACK12=0 turns it off): unembed (200058 rows) packed lossless to 12 bits (1 tensors, 0.692 GB, was 0.922 GB bf16; escapes 7.49e-5; 0.3 s)
+P12 (INTARSIA_INK_PACK12=0 turns it off): in_proj + wo packed lossless to 12 bits (48 tensors, 0.970 GB, was 1.292 GB bf16; escapes 8.73e-5; 0.3 s)
+inkling2: 24 layers, 48 visits, 144 state slots, loaded in 4.0 s
+dspark: Markov fold [200058 x 256] in 3.4 s
+dspark: draft head mxfp4 [200058 x 2304] in 0.4 s
+dflash: draft of 3 layers (taps [5, 23, 41, 48], block 7) loaded in 4.0 s
+dflash: second draft (greedy requests, k 4) of 5 layers (taps [5, 23, 41, 48], block 8, DFlash2) loaded in 0.1 s
+dflash: second draft's head: the DSpark draft's mxfp4 copy of the unembed, shared
+--spec dflash on hip: verify rows run the row-exact GEMV kernels and the attention one decode call per row (bitwise the single-row decode per row)
+speculative decoding: Dflash, up to 5 drafts per verify pass; verify kernels: embedding=embedding_bf16 rmsnorm=rmsnorm_bf16 ink_in_proj=ink_in_proj_bf16_gemv_rows ink_attn_decode=ink_attn_decode_bf16 matmul=matmul_bf16_gemv_rows conv_mix=conv_mix_bf16 logits=logits_bf16_gemv_rows moe_route=moe_route moe_experts=moe_experts_situ_bf16_rows attn_res_mix=attn_res_mix_bf16 loop_blend=loop_blend_bf16 moe_experts_mxfp8=moe_experts_mxfp8_bf16_rows hc_pre=hc_pre_bf16 matmul=matmul_bf16_gemv qk_norm=qk_norm_bf16 rope=rope_bf16 kv_append=kv_append_bf16 matmul=matmul_bf16 attn_decode=attn_decode_bf16_splitkv add=add_bf16 silu_glu=silu_glu_bf16 matmul_mxfp4=matmul_mxfp4_gemv logits=logits_bf16_gemv matmul_mxfp4=matmul_mxfp4_gemv_rows logits=logits_bf16 attn_decode=attn_decode_bf16_window dyn_conv=dyn_conv_bf16 argmax=argmax_f32 attn_decode=attn_decode_bf16_window_splitkv matmul_p12=matmul_p12_logits_gemv_rows
+sampled requests (temperature > 0): DFlash-family drafting on (INTARSIA_SPEC_SAMPLED_DFLASH; single sequence, one rank, seed-exact keyed rule)
+loaded Inkling-2-Mini on AMD Radeon Graphics in 9.9s: 24 layers, hidden 2304, act bf16, kv bf16, weights 16.78 GB, context 8192 tokens (recipe builtin:inkling2, chat template chat_template.jinja)
+sampled DFlash-family drafting: draft length per request on (d=0.234,r=0.273/0.498/0.69/0.985/1.211,g=0.95,n0=1,a0=0.6,margin=0,drop=-100,probe=1,hold=1000000,hold_max=1000000,explore=8; INTARSIA_SPEC_SAMPLED_ADAPT=0 turns it off)
+dspark: pos 23 step 0 draft 200008 p1 1.000
+dspark: pos 23 step 1 draft 371 p1 0.997
+dspark: pos 23 step 2 draft 150409 p1 1.000
+dspark: pos 23 step 3 draft 171960 p1 1.000
+dspark: pos 23 step 4 draft 150396 p1 0.961
+spec: keyed draft 9.644 ms, 5 drafts
+adapt: token 2 Stop { k: 4, rate: 1.8292169941710235, hold: 1000000 }
+spec: token 2 pos 23 drafted 5 accepted 4 emits 5 drafts [200008, 371, 150409, 171960, 150396]
+spec: keyed verify 6 rows (logits) 29.871 ms, accept 4.941 ms
+adapt: step pass 5 5 tokens 44.494 ms
+adapt: step plain 0 1 tokens 15.824 ms
+adapt: step plain 0 1 tokens 13.246 ms
+adapt: step plain 0 1 tokens 13.145 ms
+adapt: step plain 0 1 tokens 13.452 ms
+adapt: step plain 0 1 tokens 13.436 ms
+adapt: step plain 0 1 tokens 13.389 ms
+adapt: step plain 0 1 tokens 13.339 ms
+adapt: step plain 0 1 tokens 13.346 ms
+adapt: step plain 0 1 tokens 13.390 ms
+adapt: step plain 0 1 tokens 13.316 ms
+adapt: step plain 0 1 tokens 13.399 ms
+adapt: step plain 0 1 tokens 13.483 ms
+adapt: step plain 0 1 tokens 13.401 ms
+adapt: step plain 0 1 tokens 13.483 ms
+adapt: step plain 0 1 tokens 13.613 ms
+adapt: step plain 0 1 tokens 13.325 ms
+adapt: step plain 0 1 tokens 13.654 ms
+adapt: step plain 0 1 tokens 13.537 ms
+adapt: step plain 0 1 tokens 13.415 ms
+adapt: step plain 0 1 tokens 13.379 ms
+adapt: step plain 0 1 tokens 13.432 ms
+adapt: step plain 0 1 tokens 13.435 ms
+adapt: step plain 0 1 tokens 13.408 ms
+adapt: step plain 0 1 tokens 13.411 ms
+adapt: step plain 0 1 tokens 13.469 ms
+adapt: step plain 0 1 tokens 13.512 ms
+adapt: step plain 0 1 tokens 13.416 ms
+adapt: step plain 0 1 tokens 13.378 ms
+adapt: step plain 0 1 tokens 13.437 ms
+adapt: step plain 0 1 tokens 13.497 ms
+adapt: step plain 0 1 tokens 13.468 ms
+adapt: step plain 0 1 tokens 13.395 ms
+adapt: step plain 0 1 tokens 13.368 ms
+adapt: step plain 0 1 tokens 13.439 ms
+adapt: step plain 0 1 tokens 13.404 ms
+adapt: step plain 0 1 tokens 13.407 ms
+adapt: step plain 0 1 tokens 13.320 ms
+adapt: step plain 0 1 tokens 13.304 ms
+adapt: step plain 0 1 tokens 13.263 ms
+adapt: step plain 0 1 tokens 13.273 ms
+adapt: step plain 0 1 tokens 13.238 ms
+adapt: step plain 0 1 tokens 13.363 ms
+adapt: step plain 0 1 tokens 13.310 ms
+adapt: step plain 0 1 tokens 13.223 ms
+adapt: step plain 0 1 tokens 13.345 ms
+adapt: step plain 0 1 tokens 13.322 ms
+adapt: step plain 0 1 tokens 13.224 ms
+adapt: step plain 0 1 tokens 13.198 ms
+adapt: step plain 0 1 tokens 13.267 ms
+adapt: step plain 0 1 tokens 13.220 ms
+adapt: step plain 0 1 tokens 13.248 ms
+adapt: step plain 0 1 tokens 13.136 ms
+adapt: step plain 0 1 tokens 13.296 ms
+adapt: step plain 0 1 tokens 13.163 ms
+adapt: step plain 0 1 tokens 13.200 ms
+adapt: step plain 0 1 tokens 13.220 ms
+adapt: step plain 0 1 tokens 13.231 ms
+adapt: step plain 0 1 tokens 13.182 ms
+adapt: step plain 0 1 tokens 13.251 ms
+adapt: step plain 0 1 tokens 13.239 ms
+adapt: step plain 0 1 tokens 13.199 ms
+adapt: step plain 0 1 tokens 13.283 ms
+adapt: step plain 0 1 tokens 13.249 ms
+adapt: step plain 0 1 tokens 13.246 ms
+adapt: step plain 0 1 tokens 13.203 ms
+adapt: step plain 0 1 tokens 13.164 ms
+adapt: step plain 0 1 tokens 13.270 ms
+adapt: step plain 0 1 tokens 13.518 ms
+adapt: step plain 0 1 tokens 13.311 ms
+adapt: step plain 0 1 tokens 13.318 ms
+adapt: step plain 0 1 tokens 13.163 ms
+adapt: step plain 0 1 tokens 13.047 ms
+adapt: step plain 0 1 tokens 13.044 ms
+adapt: step plain 0 1 tokens 12.986 ms
+adapt: step plain 0 1 tokens 12.988 ms
+adapt: step plain 0 1 tokens 12.982 ms
+adapt: step plain 0 1 tokens 13.321 ms
+adapt: step plain 0 1 tokens 13.463 ms
+adapt: step plain 0 1 tokens 13.458 ms
+adapt: step plain 0 1 tokens 13.568 ms
+adapt: step plain 0 1 tokens 13.390 ms
+adapt: step plain 0 1 tokens 13.335 ms
+adapt: step plain 0 1 tokens 13.468 ms
+adapt: step plain 0 1 tokens 13.364 ms
+adapt: step plain 0 1 tokens 13.396 ms
+adapt: step plain 0 1 tokens 13.383 ms
+adapt: step plain 0 1 tokens 13.392 ms
+adapt: step plain 0 1 tokens 13.352 ms
+adapt: step plain 0 1 tokens 13.739 ms
+adapt: step plain 0 1 tokens 13.581 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 13.299 ms
+adapt: step plain 0 1 tokens 13.295 ms
+adapt: step plain 0 1 tokens 13.212 ms
+adapt: step plain 0 1 tokens 13.407 ms
+adapt: step plain 0 1 tokens 13.296 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 13.252 ms
+adapt: step plain 0 1 tokens 13.311 ms
+adapt: step plain 0 1 tokens 13.324 ms
+adapt: step plain 0 1 tokens 13.240 ms
+adapt: step plain 0 1 tokens 13.253 ms
+adapt: step plain 0 1 tokens 13.259 ms
+adapt: step plain 0 1 tokens 13.205 ms
+adapt: step plain 0 1 tokens 13.230 ms
+adapt: step plain 0 1 tokens 13.238 ms
+adapt: step plain 0 1 tokens 13.152 ms
+adapt: step plain 0 1 tokens 13.144 ms
+adapt: step plain 0 1 tokens 13.093 ms
+adapt: step plain 0 1 tokens 13.112 ms
+adapt: step plain 0 1 tokens 13.113 ms
+adapt: step plain 0 1 tokens 13.120 ms
+adapt: step plain 0 1 tokens 13.139 ms
+adapt: step plain 0 1 tokens 13.128 ms
+adapt: step plain 0 1 tokens 13.119 ms
+adapt: step plain 0 1 tokens 13.135 ms
+adapt: step plain 0 1 tokens 13.168 ms
+adapt: step plain 0 1 tokens 13.161 ms
+adapt: step plain 0 1 tokens 13.126 ms
+adapt: step plain 0 1 tokens 13.103 ms
+adapt: step plain 0 1 tokens 13.308 ms
+ids[warm]: [200001, 200008, 371, 150409, 171960, 149887, 150396, 167182, 149887, 151098, 149878, 150046, 151170, 13, 170289, 150893, 150130, 13, 166910, 149911, 4123, 160385, 167182, 25, 149996, 41844, 14, 31414, 155595, 11, 150054, 172590, 302, 188936, 14, 34313, 196986, 151004, 11, 152710, 14, 3253, 149899, 156953, 187809, 13, 174520, 149923, 151469, 149892, 72727, 155443, 13, 154879, 149899, 150396, 187740, 82, 13, 200010, 200001, 200004, 16, 13, 164575, 180161, 23059, 1926, 220, 68063, 23058, 68020, 152024, 155595, 161580, 82, 150317, 156835, 165638, 13, 149865, 17, 13, 172334, 168241, 150225, 151004, 149880, 172590, 302, 188936, 11, 149880, 151592, 151470, 172997, 152758, 149879, 150130, 150046, 151555, 13, 149865, 18, 13, 150756, 41844, 156672, 25, 162723, 149882, 154395, 14, 33641, 2707, 82, 11, 154458, 151264, 11, 149880, 152710, 149899, 156953, 187809, 149918, 151170, 165077]
+decode[warm]: 128 tokens, 1670 ms (76.05 tok/s)
+prefill[warm]: 23 tokens, 90 ms
+spec[warm]: verify passes=1 proposed=5 accepted=4 (acceptance 80.0%, 5.00 tokens per pass)
+dspark: pos 35 step 0 draft 68079 p1 0.999
+dspark: pos 35 step 1 draft 11 p1 0.991
+dspark: pos 35 step 2 draft 220 p1 0.999
+dspark: pos 35 step 3 draft 68084 p1 1.000
+dspark: pos 35 step 4 draft 11 p1 0.999
+spec: keyed draft 2.937 ms, 5 drafts
+adapt: token 2 Stop { k: 5, rate: 1.9729593561937955, hold: 1000000 }
+spec: token 2 pos 35 drafted 5 accepted 5 emits 6 drafts [68079, 11, 220, 68084, 11]
+spec: keyed verify 6 rows (logits) 22.403 ms, accept 6.610 ms
+adapt: step pass 5 6 tokens 31.965 ms
+adapt: step plain 0 1 tokens 14.307 ms
+adapt: step plain 0 1 tokens 13.188 ms
+adapt: step plain 0 1 tokens 13.184 ms
+adapt: step plain 0 1 tokens 13.261 ms
+adapt: step plain 0 1 tokens 13.334 ms
+adapt: step plain 0 1 tokens 13.240 ms
+adapt: step plain 0 1 tokens 13.218 ms
+adapt: step plain 0 1 tokens 13.546 ms
+adapt: step plain 0 1 tokens 13.458 ms
+adapt: step plain 0 1 tokens 13.246 ms
+adapt: step plain 0 1 tokens 13.341 ms
+adapt: step plain 0 1 tokens 13.338 ms
+adapt: step plain 0 1 tokens 13.286 ms
+adapt: step plain 0 1 tokens 13.295 ms
+adapt: step plain 0 1 tokens 13.294 ms
+adapt: step plain 0 1 tokens 13.249 ms
+adapt: step plain 0 1 tokens 13.299 ms
+adapt: step plain 0 1 tokens 13.321 ms
+adapt: step plain 0 1 tokens 13.204 ms
+adapt: step plain 0 1 tokens 13.312 ms
+adapt: step plain 0 1 tokens 13.402 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 13.344 ms
+adapt: step plain 0 1 tokens 13.027 ms
+adapt: step plain 0 1 tokens 13.008 ms
+adapt: step plain 0 1 tokens 12.995 ms
+adapt: step plain 0 1 tokens 12.969 ms
+adapt: step plain 0 1 tokens 12.998 ms
+adapt: step plain 0 1 tokens 12.967 ms
+adapt: step plain 0 1 tokens 12.934 ms
+adapt: step plain 0 1 tokens 12.922 ms
+adapt: step plain 0 1 tokens 12.901 ms
+adapt: step plain 0 1 tokens 12.912 ms
+adapt: step plain 0 1 tokens 13.076 ms
+adapt: step plain 0 1 tokens 13.174 ms
+adapt: step plain 0 1 tokens 13.150 ms
+adapt: step plain 0 1 tokens 13.216 ms
+adapt: step plain 0 1 tokens 13.225 ms
+adapt: step plain 0 1 tokens 13.084 ms
+adapt: step plain 0 1 tokens 12.989 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.378 ms
+adapt: step plain 0 1 tokens 13.208 ms
+adapt: step plain 0 1 tokens 13.304 ms
+adapt: step plain 0 1 tokens 13.189 ms
+adapt: step plain 0 1 tokens 13.152 ms
+adapt: step plain 0 1 tokens 13.205 ms
+adapt: step plain 0 1 tokens 13.190 ms
+adapt: step plain 0 1 tokens 13.161 ms
+adapt: step plain 0 1 tokens 13.020 ms
+adapt: step plain 0 1 tokens 13.185 ms
+adapt: step plain 0 1 tokens 13.034 ms
+adapt: step plain 0 1 tokens 13.021 ms
+adapt: step plain 0 1 tokens 12.973 ms
+adapt: step plain 0 1 tokens 12.990 ms
+adapt: step plain 0 1 tokens 13.200 ms
+adapt: step plain 0 1 tokens 13.129 ms
+adapt: step plain 0 1 tokens 13.172 ms
+adapt: step plain 0 1 tokens 13.140 ms
+adapt: step plain 0 1 tokens 13.137 ms
+adapt: step plain 0 1 tokens 12.973 ms
+adapt: step plain 0 1 tokens 13.090 ms
+adapt: step plain 0 1 tokens 13.043 ms
+adapt: step plain 0 1 tokens 13.006 ms
+adapt: step plain 0 1 tokens 13.104 ms
+adapt: step plain 0 1 tokens 13.114 ms
+adapt: step plain 0 1 tokens 13.170 ms
+adapt: step plain 0 1 tokens 13.074 ms
+adapt: step plain 0 1 tokens 13.077 ms
+adapt: step plain 0 1 tokens 13.058 ms
+adapt: step plain 0 1 tokens 13.098 ms
+adapt: step plain 0 1 tokens 13.503 ms
+adapt: step plain 0 1 tokens 13.551 ms
+adapt: step plain 0 1 tokens 13.247 ms
+adapt: step plain 0 1 tokens 13.257 ms
+adapt: step plain 0 1 tokens 13.250 ms
+adapt: step plain 0 1 tokens 13.139 ms
+adapt: step plain 0 1 tokens 13.443 ms
+adapt: step plain 0 1 tokens 13.499 ms
+adapt: step plain 0 1 tokens 13.169 ms
+adapt: step plain 0 1 tokens 13.199 ms
+adapt: step plain 0 1 tokens 13.194 ms
+adapt: step plain 0 1 tokens 13.039 ms
+adapt: step plain 0 1 tokens 12.984 ms
+adapt: step plain 0 1 tokens 12.981 ms
+adapt: step plain 0 1 tokens 13.024 ms
+adapt: step plain 0 1 tokens 12.939 ms
+adapt: step plain 0 1 tokens 13.113 ms
+adapt: step plain 0 1 tokens 13.165 ms
+adapt: step plain 0 1 tokens 13.225 ms
+adapt: step plain 0 1 tokens 13.139 ms
+adapt: step plain 0 1 tokens 13.263 ms
+adapt: step plain 0 1 tokens 13.195 ms
+adapt: step plain 0 1 tokens 13.157 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.067 ms
+adapt: step plain 0 1 tokens 13.058 ms
+adapt: step plain 0 1 tokens 13.112 ms
+adapt: step plain 0 1 tokens 13.207 ms
+adapt: step plain 0 1 tokens 13.135 ms
+adapt: step plain 0 1 tokens 13.094 ms
+adapt: step plain 0 1 tokens 13.137 ms
+adapt: step plain 0 1 tokens 13.180 ms
+adapt: step plain 0 1 tokens 13.098 ms
+adapt: step plain 0 1 tokens 13.007 ms
+adapt: step plain 0 1 tokens 13.132 ms
+adapt: step plain 0 1 tokens 13.056 ms
+adapt: step plain 0 1 tokens 13.015 ms
+adapt: step plain 0 1 tokens 13.222 ms
+adapt: step plain 0 1 tokens 13.135 ms
+adapt: step plain 0 1 tokens 13.098 ms
+adapt: step plain 0 1 tokens 13.146 ms
+adapt: step plain 0 1 tokens 13.191 ms
+adapt: step plain 0 1 tokens 13.775 ms
+adapt: step plain 0 1 tokens 13.362 ms
+adapt: step plain 0 1 tokens 13.097 ms
+adapt: step plain 0 1 tokens 13.176 ms
+adapt: step plain 0 1 tokens 13.097 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.053 ms
+ids[short_a]: [220, 68079, 11, 220, 68084, 11, 220, 68063, 11, 220, 68080, 11, 220, 68107, 11, 220, 68251, 11, 220, 68205, 11, 220, 68209, 71, 11, 220, 68206, 11, 220, 68341, 11, 220, 68278, 11, 220, 68402, 71, 11, 220, 68337, 11, 220, 68872, 11, 220, 68554, 11, 220, 68907, 11, 220, 69148, 11, 220, 68529, 11, 220, 69910, 11, 220, 68366, 11, 220, 70518, 11, 220, 70506, 11, 220, 68189, 11, 220, 71399, 71, 11, 220, 71033, 71, 11, 220, 71619, 198, 1377, 1377, 1377, 38527, 12, 18, 13, 69747, 13, 16, 3074, 1937, 18, 38527, 56223, 42777, 13, 71, 11, 220, 68358, 155019, 11, 220, 16, 150264, 198, 1377, 1377, 1377, 38527, 12, 18, 13, 69747, 13, 16, 3074, 1937, 18, 38527, 1937, 18, 38527, 13, 71]
+decode[short_a]: 128 tokens, 1626 ms (78.12 tok/s)
+prefill[short_a]: 35 tokens, 74 ms
+spec[short_a]: verify passes=1 proposed=5 accepted=5 (acceptance 100.0%, 6.00 tokens per pass)
+dspark: pos 40 step 0 draft 149882 p1 0.809
+dspark: pos 40 step 1 draft 154458 p1 0.731
+dspark: pos 40 step 2 draft 149876 p1 0.869
+dspark: pos 40 step 3 draft 158842 p1 0.270
+spec: keyed draft 2.994 ms, 3 drafts
+adapt: token 2 Stop { k: 5, rate: 0.9075220990171586, hold: 1000000 }
+spec: token 2 pos 40 drafted 3 accepted 0 emits 1 drafts [149882, 154458, 149876]
+spec: keyed verify 4 rows (logits) 20.653 ms, accept 1.126 ms
+adapt: step pass 3 1 tokens 24.783 ms
+adapt: step plain 0 1 tokens 13.035 ms
+adapt: step plain 0 1 tokens 13.182 ms
+adapt: step plain 0 1 tokens 13.152 ms
+adapt: step plain 0 1 tokens 13.183 ms
+adapt: step plain 0 1 tokens 13.339 ms
+adapt: step plain 0 1 tokens 13.218 ms
+adapt: step plain 0 1 tokens 13.149 ms
+adapt: step plain 0 1 tokens 13.252 ms
+adapt: step plain 0 1 tokens 13.251 ms
+adapt: step plain 0 1 tokens 13.257 ms
+adapt: step plain 0 1 tokens 13.200 ms
+adapt: step plain 0 1 tokens 13.209 ms
+adapt: step plain 0 1 tokens 13.198 ms
+adapt: step plain 0 1 tokens 13.211 ms
+adapt: step plain 0 1 tokens 13.191 ms
+adapt: step plain 0 1 tokens 13.185 ms
+adapt: step plain 0 1 tokens 13.225 ms
+adapt: step plain 0 1 tokens 13.293 ms
+adapt: step plain 0 1 tokens 13.173 ms
+adapt: step plain 0 1 tokens 13.169 ms
+adapt: step plain 0 1 tokens 13.175 ms
+adapt: step plain 0 1 tokens 13.168 ms
+adapt: step plain 0 1 tokens 13.038 ms
+adapt: step plain 0 1 tokens 13.037 ms
+adapt: step plain 0 1 tokens 13.371 ms
+adapt: step plain 0 1 tokens 13.367 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.145 ms
+adapt: step plain 0 1 tokens 13.109 ms
+adapt: step plain 0 1 tokens 13.121 ms
+adapt: step plain 0 1 tokens 13.146 ms
+adapt: step plain 0 1 tokens 13.099 ms
+adapt: step plain 0 1 tokens 13.091 ms
+adapt: step plain 0 1 tokens 13.081 ms
+adapt: step plain 0 1 tokens 13.093 ms
+adapt: step plain 0 1 tokens 13.148 ms
+adapt: step plain 0 1 tokens 13.124 ms
+adapt: step plain 0 1 tokens 13.137 ms
+adapt: step plain 0 1 tokens 13.052 ms
+adapt: step plain 0 1 tokens 13.022 ms
+adapt: step plain 0 1 tokens 13.081 ms
+adapt: step plain 0 1 tokens 13.010 ms
+adapt: step plain 0 1 tokens 13.474 ms
+adapt: step plain 0 1 tokens 13.404 ms
+adapt: step plain 0 1 tokens 13.215 ms
+adapt: step plain 0 1 tokens 13.092 ms
+adapt: step plain 0 1 tokens 13.131 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.142 ms
+adapt: step plain 0 1 tokens 13.180 ms
+adapt: step plain 0 1 tokens 13.068 ms
+adapt: step plain 0 1 tokens 13.206 ms
+adapt: step plain 0 1 tokens 13.425 ms
+adapt: step plain 0 1 tokens 13.315 ms
+adapt: step plain 0 1 tokens 13.329 ms
+adapt: step plain 0 1 tokens 13.223 ms
+adapt: step plain 0 1 tokens 13.287 ms
+adapt: step plain 0 1 tokens 13.288 ms
+adapt: step plain 0 1 tokens 13.298 ms
+adapt: step plain 0 1 tokens 13.326 ms
+adapt: step plain 0 1 tokens 13.209 ms
+adapt: step plain 0 1 tokens 13.269 ms
+adapt: step plain 0 1 tokens 13.178 ms
+adapt: step plain 0 1 tokens 13.179 ms
+adapt: step plain 0 1 tokens 13.183 ms
+adapt: step plain 0 1 tokens 13.185 ms
+adapt: step plain 0 1 tokens 13.159 ms
+adapt: step plain 0 1 tokens 13.191 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.137 ms
+adapt: step plain 0 1 tokens 13.253 ms
+adapt: step plain 0 1 tokens 13.345 ms
+adapt: step plain 0 1 tokens 13.334 ms
+adapt: step plain 0 1 tokens 13.170 ms
+adapt: step plain 0 1 tokens 13.283 ms
+adapt: step plain 0 1 tokens 13.355 ms
+adapt: step plain 0 1 tokens 13.232 ms
+adapt: step plain 0 1 tokens 13.180 ms
+adapt: step plain 0 1 tokens 13.187 ms
+adapt: step plain 0 1 tokens 13.171 ms
+adapt: step plain 0 1 tokens 13.211 ms
+adapt: step plain 0 1 tokens 13.230 ms
+adapt: step plain 0 1 tokens 13.147 ms
+adapt: step plain 0 1 tokens 13.126 ms
+adapt: step plain 0 1 tokens 13.226 ms
+adapt: step plain 0 1 tokens 13.389 ms
+adapt: step plain 0 1 tokens 13.293 ms
+adapt: step plain 0 1 tokens 13.261 ms
+adapt: step plain 0 1 tokens 13.054 ms
+adapt: step plain 0 1 tokens 13.154 ms
+adapt: step plain 0 1 tokens 13.138 ms
+adapt: step plain 0 1 tokens 13.184 ms
+adapt: step plain 0 1 tokens 13.155 ms
+adapt: step plain 0 1 tokens 13.138 ms
+adapt: step plain 0 1 tokens 13.109 ms
+adapt: step plain 0 1 tokens 13.172 ms
+adapt: step plain 0 1 tokens 13.142 ms
+adapt: step plain 0 1 tokens 13.158 ms
+adapt: step plain 0 1 tokens 13.103 ms
+adapt: step plain 0 1 tokens 13.121 ms
+adapt: step plain 0 1 tokens 12.998 ms
+adapt: step plain 0 1 tokens 13.184 ms
+adapt: step plain 0 1 tokens 13.100 ms
+adapt: step plain 0 1 tokens 13.144 ms
+adapt: step plain 0 1 tokens 13.179 ms
+adapt: step plain 0 1 tokens 13.151 ms
+adapt: step plain 0 1 tokens 13.143 ms
+adapt: step plain 0 1 tokens 13.112 ms
+adapt: step plain 0 1 tokens 13.159 ms
+adapt: step plain 0 1 tokens 13.111 ms
+adapt: step plain 0 1 tokens 13.134 ms
+adapt: step plain 0 1 tokens 13.142 ms
+adapt: step plain 0 1 tokens 13.176 ms
+adapt: step plain 0 1 tokens 13.165 ms
+adapt: step plain 0 1 tokens 13.146 ms
+adapt: step plain 0 1 tokens 13.126 ms
+adapt: step plain 0 1 tokens 13.109 ms
+adapt: step plain 0 1 tokens 13.322 ms
+adapt: step plain 0 1 tokens 13.147 ms
+adapt: step plain 0 1 tokens 13.121 ms
+adapt: step plain 0 1 tokens 13.418 ms
+adapt: step plain 0 1 tokens 13.311 ms
+adapt: step plain 0 1 tokens 13.264 ms
+adapt: step plain 0 1 tokens 13.220 ms
+adapt: step plain 0 1 tokens 13.167 ms
+ids[short_b]: [152473, 149876, 169032, 82, 149887, 150029, 157135, 13, 149917, 169032, 82, 150030, 149935, 153715, 1662, 149918, 150570, 82, 149879, 174138, 26, 150051, 150030, 196505, 82, 11, 220, 46025, 82, 11, 149880, 161931, 149879, 152106, 11, 150154, 153393, 151760, 1407, 149920, 149876, 150244, 176182, 220, 64328, 150022, 155393, 279, 149881, 167776, 149880, 154322, 13, 68014, 371, 220, 47680, 43538, 182047, 149920, 150029, 150801, 73010, 11, 151007, 155026, 4723, 279, 149882, 152297, 174000, 279, 149876, 169032, 82, 23064, 220, 142920, 13, 151347, 162723, 302, 149887, 150159, 997, 149910, 149876, 150350, 149876, 220, 36150, 155685, 151553, 149876, 157269, 152373, 150075, 180720, 155801, 150053, 149876, 151483, 13, 68014, 2603, 150580, 149876, 151346, 158842, 86828, 157796, 149916, 149892, 38497, 151697, 196841, 279, 150079, 149876, 169032, 82, 23064, 220, 37736, 11, 149878, 150999, 220]
+decode[short_b]: 128 tokens, 1686 ms (75.31 tok/s)
+prefill[short_b]: 40 tokens, 79 ms
+spec[short_b]: verify passes=1 proposed=3 accepted=0 (acceptance 0.0%, 1.00 tokens per pass)
+dspark: pos 101 step 0 draft 150003 p1 0.977
+dspark: pos 101 step 1 draft 149934 p1 1.000
+dspark: pos 101 step 2 draft 196982 p1 0.901
+dspark: pos 101 step 3 draft 149934 p1 0.665
+dspark: pos 101 step 4 draft 13 p1 0.560
+spec: keyed draft 3.224 ms, 4 drafts
+adapt: token 2 Stop { k: 3, rate: 1.6989810515196198, hold: 1000000 }
+spec: token 2 pos 101 drafted 4 accepted 3 emits 4 drafts [150003, 149934, 196982, 149934]
+spec: keyed verify 5 rows (logits) 24.179 ms, accept 4.524 ms
+adapt: step pass 4 4 tokens 31.939 ms
+adapt: step plain 0 1 tokens 13.961 ms
+adapt: step plain 0 1 tokens 13.174 ms
+adapt: step plain 0 1 tokens 13.229 ms
+adapt: step plain 0 1 tokens 13.321 ms
+adapt: step plain 0 1 tokens 13.248 ms
+adapt: step plain 0 1 tokens 13.428 ms
+adapt: step plain 0 1 tokens 13.341 ms
+adapt: step plain 0 1 tokens 13.247 ms
+adapt: step plain 0 1 tokens 13.296 ms
+adapt: step plain 0 1 tokens 13.362 ms
+adapt: step plain 0 1 tokens 13.231 ms
+adapt: step plain 0 1 tokens 13.216 ms
+adapt: step plain 0 1 tokens 13.276 ms
+adapt: step plain 0 1 tokens 13.260 ms
+adapt: step plain 0 1 tokens 13.309 ms
+adapt: step plain 0 1 tokens 13.302 ms
+adapt: step plain 0 1 tokens 13.223 ms
+adapt: step plain 0 1 tokens 13.250 ms
+adapt: step plain 0 1 tokens 13.507 ms
+adapt: step plain 0 1 tokens 13.411 ms
+adapt: step plain 0 1 tokens 13.256 ms
+adapt: step plain 0 1 tokens 13.090 ms
+adapt: step plain 0 1 tokens 12.971 ms
+adapt: step plain 0 1 tokens 12.901 ms
+adapt: step plain 0 1 tokens 12.833 ms
+adapt: step plain 0 1 tokens 13.372 ms
+adapt: step plain 0 1 tokens 13.371 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 12.870 ms
+adapt: step plain 0 1 tokens 14.535 ms
+adapt: step plain 0 1 tokens 13.142 ms
+adapt: step plain 0 1 tokens 13.185 ms
+adapt: step plain 0 1 tokens 13.095 ms
+adapt: step plain 0 1 tokens 13.112 ms
+adapt: step plain 0 1 tokens 13.064 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.518 ms
+adapt: step plain 0 1 tokens 13.677 ms
+adapt: step plain 0 1 tokens 13.149 ms
+adapt: step plain 0 1 tokens 12.921 ms
+adapt: step plain 0 1 tokens 12.958 ms
+adapt: step plain 0 1 tokens 13.145 ms
+adapt: step plain 0 1 tokens 13.005 ms
+adapt: step plain 0 1 tokens 13.045 ms
+adapt: step plain 0 1 tokens 13.073 ms
+adapt: step plain 0 1 tokens 13.167 ms
+adapt: step plain 0 1 tokens 13.589 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 13.157 ms
+adapt: step plain 0 1 tokens 13.136 ms
+adapt: step plain 0 1 tokens 13.043 ms
+adapt: step plain 0 1 tokens 13.295 ms
+adapt: step plain 0 1 tokens 13.217 ms
+adapt: step plain 0 1 tokens 13.228 ms
+adapt: step plain 0 1 tokens 13.299 ms
+adapt: step plain 0 1 tokens 13.212 ms
+adapt: step plain 0 1 tokens 13.280 ms
+adapt: step plain 0 1 tokens 13.245 ms
+adapt: step plain 0 1 tokens 13.387 ms
+adapt: step plain 0 1 tokens 13.204 ms
+adapt: step plain 0 1 tokens 13.267 ms
+adapt: step plain 0 1 tokens 13.152 ms
+adapt: step plain 0 1 tokens 13.291 ms
+adapt: step plain 0 1 tokens 13.324 ms
+adapt: step plain 0 1 tokens 13.325 ms
+adapt: step plain 0 1 tokens 13.201 ms
+adapt: step plain 0 1 tokens 13.163 ms
+adapt: step plain 0 1 tokens 13.191 ms
+adapt: step plain 0 1 tokens 13.394 ms
+adapt: step plain 0 1 tokens 13.284 ms
+adapt: step plain 0 1 tokens 13.240 ms
+adapt: step plain 0 1 tokens 13.181 ms
+adapt: step plain 0 1 tokens 13.323 ms
+adapt: step plain 0 1 tokens 13.247 ms
+adapt: step plain 0 1 tokens 13.234 ms
+adapt: step plain 0 1 tokens 13.211 ms
+adapt: step plain 0 1 tokens 13.182 ms
+adapt: step plain 0 1 tokens 13.190 ms
+adapt: step plain 0 1 tokens 13.552 ms
+adapt: step plain 0 1 tokens 13.418 ms
+adapt: step plain 0 1 tokens 13.269 ms
+adapt: step plain 0 1 tokens 13.196 ms
+adapt: step plain 0 1 tokens 13.271 ms
+adapt: step plain 0 1 tokens 13.392 ms
+adapt: step plain 0 1 tokens 13.313 ms
+adapt: step plain 0 1 tokens 13.255 ms
+adapt: step plain 0 1 tokens 13.184 ms
+adapt: step plain 0 1 tokens 13.204 ms
+adapt: step plain 0 1 tokens 13.187 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.122 ms
+adapt: step plain 0 1 tokens 13.030 ms
+adapt: step plain 0 1 tokens 13.115 ms
+adapt: step plain 0 1 tokens 13.043 ms
+adapt: step plain 0 1 tokens 13.047 ms
+adapt: step plain 0 1 tokens 13.082 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.099 ms
+adapt: step plain 0 1 tokens 13.068 ms
+adapt: step plain 0 1 tokens 13.151 ms
+adapt: step plain 0 1 tokens 13.169 ms
+adapt: step plain 0 1 tokens 13.390 ms
+adapt: step plain 0 1 tokens 13.119 ms
+adapt: step plain 0 1 tokens 13.120 ms
+adapt: step plain 0 1 tokens 13.236 ms
+adapt: step plain 0 1 tokens 13.217 ms
+adapt: step plain 0 1 tokens 13.139 ms
+adapt: step plain 0 1 tokens 13.041 ms
+adapt: step plain 0 1 tokens 13.298 ms
+adapt: step plain 0 1 tokens 13.178 ms
+adapt: step plain 0 1 tokens 13.286 ms
+adapt: step plain 0 1 tokens 13.120 ms
+adapt: step plain 0 1 tokens 13.182 ms
+adapt: step plain 0 1 tokens 13.213 ms
+adapt: step plain 0 1 tokens 13.138 ms
+adapt: step plain 0 1 tokens 13.104 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.249 ms
+adapt: step plain 0 1 tokens 13.107 ms
+adapt: step plain 0 1 tokens 13.244 ms
+adapt: step plain 0 1 tokens 13.369 ms
+adapt: step plain 0 1 tokens 13.309 ms
+ids[short_c]: [149862, 150003, 149934, 196982, 220, 17, 25, 198, 149860, 149862, 150583, 152486, 198, 149862, 149900, 196977, 220, 17, 198, 149862, 150419, 149900, 196987, 149900, 197012, 149934, 25, 198, 149860, 149862, 150003, 149934, 196996, 149900, 197010, 220, 15, 25, 198, 149861, 149862, 150583, 152486, 198, 149860, 149862, 149900, 197021, 220, 16, 198, 149862, 150583, 151663, 68019, 1719, 220, 39352, 7, 64, 25, 150167, 11, 149963, 25, 150167, 8, 197005, 150167, 25, 198, 149862, 172706, 97600, 149876, 162692, 150990, 178061, 149879, 149878, 149880, 149963, 13, 70646, 198, 149860, 149862, 150419, 149963, 25, 198, 149861, 149862, 149878, 11, 149963, 196977, 149963, 11, 149878, 196996, 149963, 198, 149860, 149862, 150583, 149878, 68019, 1719, 220, 54406, 31257, 7, 82, 25, 150366, 8, 197005, 152268, 25, 198, 149862, 172706, 72358, 151663, 150003, 149943, 149884]
+decode[short_c]: 128 tokens, 1659 ms (76.54 tok/s)
+prefill[short_c]: 101 tokens, 156 ms
+spec[short_c]: verify passes=1 proposed=4 accepted=3 (acceptance 75.0%, 4.00 tokens per pass)
+dspark: pos 1021 step 0 draft 167608 p1 1.000
+dspark: pos 1021 step 1 draft 13 p1 1.000
+dspark: pos 1021 step 2 draft 200010 p1 0.624
+dspark: pos 1021 step 3 draft 200001 p1 1.000
+dspark: pos 1021 step 4 draft 200008 p1 1.000
+spec: keyed draft 3.868 ms, 5 drafts
+adapt: token 2 Stop { k: 5, rate: 1.9729593561937955, hold: 1000000 }
+spec: token 2 pos 1021 drafted 5 accepted 5 emits 6 drafts [167608, 13, 200010, 200001, 200008]
+spec: keyed verify 6 rows (logits) 26.090 ms, accept 7.018 ms
+adapt: step pass 5 6 tokens 36.994 ms
+adapt: step plain 0 1 tokens 14.484 ms
+adapt: step plain 0 1 tokens 13.486 ms
+adapt: step plain 0 1 tokens 13.465 ms
+adapt: step plain 0 1 tokens 13.406 ms
+adapt: step plain 0 1 tokens 13.444 ms
+adapt: step plain 0 1 tokens 13.477 ms
+adapt: step plain 0 1 tokens 13.479 ms
+adapt: step plain 0 1 tokens 13.581 ms
+adapt: step plain 0 1 tokens 13.634 ms
+adapt: step plain 0 1 tokens 13.632 ms
+adapt: step plain 0 1 tokens 13.492 ms
+adapt: step plain 0 1 tokens 13.712 ms
+adapt: step plain 0 1 tokens 13.685 ms
+adapt: step plain 0 1 tokens 13.724 ms
+adapt: step plain 0 1 tokens 13.739 ms
+adapt: step plain 0 1 tokens 13.626 ms
+adapt: step plain 0 1 tokens 13.698 ms
+adapt: step plain 0 1 tokens 13.706 ms
+adapt: step plain 0 1 tokens 13.623 ms
+adapt: step plain 0 1 tokens 13.598 ms
+adapt: step plain 0 1 tokens 13.579 ms
+adapt: step plain 0 1 tokens 13.618 ms
+adapt: step plain 0 1 tokens 13.358 ms
+adapt: step plain 0 1 tokens 13.353 ms
+adapt: step plain 0 1 tokens 13.374 ms
+adapt: step plain 0 1 tokens 13.328 ms
+adapt: step plain 0 1 tokens 13.324 ms
+adapt: step plain 0 1 tokens 13.378 ms
+adapt: step plain 0 1 tokens 13.392 ms
+adapt: step plain 0 1 tokens 13.405 ms
+adapt: step plain 0 1 tokens 13.365 ms
+adapt: step plain 0 1 tokens 13.318 ms
+adapt: step plain 0 1 tokens 13.380 ms
+adapt: step plain 0 1 tokens 13.542 ms
+adapt: step plain 0 1 tokens 13.560 ms
+adapt: step plain 0 1 tokens 13.475 ms
+adapt: step plain 0 1 tokens 13.544 ms
+adapt: step plain 0 1 tokens 13.575 ms
+adapt: step plain 0 1 tokens 13.556 ms
+adapt: step plain 0 1 tokens 13.555 ms
+adapt: step plain 0 1 tokens 13.538 ms
+adapt: step plain 0 1 tokens 13.564 ms
+adapt: step plain 0 1 tokens 13.578 ms
+adapt: step plain 0 1 tokens 13.608 ms
+adapt: step plain 0 1 tokens 13.624 ms
+adapt: step plain 0 1 tokens 13.634 ms
+adapt: step plain 0 1 tokens 13.655 ms
+adapt: step plain 0 1 tokens 13.616 ms
+adapt: step plain 0 1 tokens 13.501 ms
+adapt: step plain 0 1 tokens 13.405 ms
+adapt: step plain 0 1 tokens 13.748 ms
+adapt: step plain 0 1 tokens 13.608 ms
+adapt: step plain 0 1 tokens 13.541 ms
+adapt: step plain 0 1 tokens 13.510 ms
+adapt: step plain 0 1 tokens 13.570 ms
+adapt: step plain 0 1 tokens 13.533 ms
+adapt: step plain 0 1 tokens 13.453 ms
+adapt: step plain 0 1 tokens 13.463 ms
+adapt: step plain 0 1 tokens 13.579 ms
+adapt: step plain 0 1 tokens 13.562 ms
+adapt: step plain 0 1 tokens 13.522 ms
+adapt: step plain 0 1 tokens 13.572 ms
+adapt: step plain 0 1 tokens 13.525 ms
+adapt: step plain 0 1 tokens 13.594 ms
+adapt: step plain 0 1 tokens 13.562 ms
+adapt: step plain 0 1 tokens 13.393 ms
+adapt: step plain 0 1 tokens 13.464 ms
+adapt: step plain 0 1 tokens 13.502 ms
+adapt: step plain 0 1 tokens 13.435 ms
+adapt: step plain 0 1 tokens 13.451 ms
+adapt: step plain 0 1 tokens 13.556 ms
+adapt: step plain 0 1 tokens 13.531 ms
+adapt: step plain 0 1 tokens 13.529 ms
+adapt: step plain 0 1 tokens 13.580 ms
+adapt: step plain 0 1 tokens 13.580 ms
+adapt: step plain 0 1 tokens 13.617 ms
+adapt: step plain 0 1 tokens 13.616 ms
+adapt: step plain 0 1 tokens 13.715 ms
+adapt: step plain 0 1 tokens 13.670 ms
+adapt: step plain 0 1 tokens 13.572 ms
+adapt: step plain 0 1 tokens 13.469 ms
+adapt: step plain 0 1 tokens 13.582 ms
+adapt: step plain 0 1 tokens 13.513 ms
+adapt: step plain 0 1 tokens 13.629 ms
+adapt: step plain 0 1 tokens 13.528 ms
+adapt: step plain 0 1 tokens 13.570 ms
+adapt: step plain 0 1 tokens 13.483 ms
+adapt: step plain 0 1 tokens 13.359 ms
+adapt: step plain 0 1 tokens 13.529 ms
+adapt: step plain 0 1 tokens 13.426 ms
+adapt: step plain 0 1 tokens 13.497 ms
+adapt: step plain 0 1 tokens 13.461 ms
+adapt: step plain 0 1 tokens 13.497 ms
+adapt: step plain 0 1 tokens 13.456 ms
+adapt: step plain 0 1 tokens 13.537 ms
+adapt: step plain 0 1 tokens 13.557 ms
+adapt: step plain 0 1 tokens 13.545 ms
+adapt: step plain 0 1 tokens 13.586 ms
+adapt: step plain 0 1 tokens 13.694 ms
+adapt: step plain 0 1 tokens 13.652 ms
+adapt: step plain 0 1 tokens 13.623 ms
+adapt: step plain 0 1 tokens 13.671 ms
+adapt: step plain 0 1 tokens 13.912 ms
+adapt: step plain 0 1 tokens 13.815 ms
+adapt: step plain 0 1 tokens 13.595 ms
+adapt: step plain 0 1 tokens 13.459 ms
+adapt: step plain 0 1 tokens 13.429 ms
+adapt: step plain 0 1 tokens 13.404 ms
+adapt: step plain 0 1 tokens 13.403 ms
+adapt: step plain 0 1 tokens 13.402 ms
+adapt: step plain 0 1 tokens 13.324 ms
+adapt: step plain 0 1 tokens 13.397 ms
+adapt: step plain 0 1 tokens 13.486 ms
+adapt: step plain 0 1 tokens 13.582 ms
+adapt: step plain 0 1 tokens 13.513 ms
+adapt: step plain 0 1 tokens 13.667 ms
+adapt: step plain 0 1 tokens 13.405 ms
+adapt: step plain 0 1 tokens 13.658 ms
+adapt: step plain 0 1 tokens 13.556 ms
+adapt: step plain 0 1 tokens 13.593 ms
+ids[len1k]: [150103, 167608, 13, 200010, 200001, 200008, 371, 150409, 171960, 150396, 167182, 149887, 151098, 149878, 150046, 151170, 26, 156077, 150051, 150105, 149878, 151517, 12, 3087, 157282, 150022, 150400, 160109, 151501, 149884, 167182, 13, 170289, 150893, 149922, 150230, 150103, 167608, 11, 149911, 4123, 13, 166910, 150396, 167182, 157744, 386, 13, 174520, 149923, 155985, 13, 150197, 149951, 153522, 175568, 11, 151812, 36613, 11, 152409, 152284, 14, 78265, 13, 154710, 149881, 150103, 167608, 13, 200010, 200001, 200004, 4296, 149878, 151496, 150710, 150580, 11, 156085, 174676, 149880, 164909, 149899, 152979, 155907, 11, 149880, 150054, 150258, 152443, 196976, 4733, 82, 11, 154275, 11, 177485, 11, 185578, 8, 149899, 155803, 149920, 149878, 160015, 149918, 151170, 153949, 13, 166728, 271, 928, 152409, 162421, 149880, 151592, 150053, 179724, 157176, 13, 200010, 200006, 10952, 200010, 200006, 200001, 200004]
+decode[len1k]: 128 tokens, 1676 ms (75.77 tok/s)
+prefill[len1k]: 1021 tokens, 364 ms
+spec[len1k]: verify passes=1 proposed=5 accepted=5 (acceptance 100.0%, 6.00 tokens per pass)
+dspark: pos 4108 step 0 draft 25 p1 1.000
+dspark: pos 4108 step 1 draft 68063 p1 1.000
+dspark: pos 4108 step 2 draft 153961 p1 1.000
+dspark: pos 4108 step 3 draft 185473 p1 1.000
+dspark: pos 4108 step 4 draft 279 p1 1.000
+spec: keyed draft 4.141 ms, 5 drafts
+adapt: token 2 Stop { k: 5, rate: 1.9729593561937955, hold: 1000000 }
+spec: token 2 pos 4108 drafted 5 accepted 5 emits 6 drafts [25, 68063, 153961, 185473, 279]
+spec: keyed verify 6 rows (logits) 26.000 ms, accept 5.646 ms
+adapt: step pass 5 6 tokens 35.805 ms
+adapt: step plain 0 1 tokens 14.471 ms
+adapt: step plain 0 1 tokens 13.882 ms
+adapt: step plain 0 1 tokens 13.919 ms
+adapt: step plain 0 1 tokens 13.972 ms
+adapt: step plain 0 1 tokens 13.804 ms
+adapt: step plain 0 1 tokens 13.704 ms
+adapt: step plain 0 1 tokens 13.790 ms
+adapt: step plain 0 1 tokens 13.774 ms
+adapt: step plain 0 1 tokens 13.742 ms
+adapt: step plain 0 1 tokens 13.684 ms
+adapt: step plain 0 1 tokens 13.664 ms
+adapt: step plain 0 1 tokens 13.755 ms
+adapt: step plain 0 1 tokens 13.663 ms
+adapt: step plain 0 1 tokens 13.719 ms
+adapt: step plain 0 1 tokens 13.680 ms
+adapt: step plain 0 1 tokens 13.962 ms
+adapt: step plain 0 1 tokens 14.002 ms
+adapt: step plain 0 1 tokens 13.729 ms
+adapt: step plain 0 1 tokens 13.796 ms
+adapt: step plain 0 1 tokens 13.735 ms
+adapt: step plain 0 1 tokens 13.822 ms
+adapt: step plain 0 1 tokens 13.777 ms
+adapt: step plain 0 1 tokens 13.738 ms
+adapt: step plain 0 1 tokens 13.720 ms
+adapt: step plain 0 1 tokens 13.742 ms
+adapt: step plain 0 1 tokens 13.779 ms
+adapt: step plain 0 1 tokens 13.763 ms
+adapt: step plain 0 1 tokens 13.700 ms
+adapt: step plain 0 1 tokens 13.746 ms
+adapt: step plain 0 1 tokens 13.743 ms
+adapt: step plain 0 1 tokens 13.718 ms
+adapt: step plain 0 1 tokens 13.666 ms
+adapt: step plain 0 1 tokens 13.754 ms
+adapt: step plain 0 1 tokens 13.697 ms
+adapt: step plain 0 1 tokens 13.747 ms
+adapt: step plain 0 1 tokens 13.779 ms
+adapt: step plain 0 1 tokens 13.742 ms
+adapt: step plain 0 1 tokens 13.711 ms
+adapt: step plain 0 1 tokens 13.714 ms
+adapt: step plain 0 1 tokens 13.862 ms
+adapt: step plain 0 1 tokens 13.870 ms
+adapt: step plain 0 1 tokens 13.796 ms
+adapt: step plain 0 1 tokens 13.782 ms
+adapt: step plain 0 1 tokens 13.809 ms
+adapt: step plain 0 1 tokens 13.794 ms
+adapt: step plain 0 1 tokens 13.848 ms
+adapt: step plain 0 1 tokens 13.842 ms
+adapt: step plain 0 1 tokens 13.769 ms
+adapt: step plain 0 1 tokens 13.827 ms
+adapt: step plain 0 1 tokens 13.806 ms
+adapt: step plain 0 1 tokens 13.863 ms
+adapt: step plain 0 1 tokens 13.866 ms
+adapt: step plain 0 1 tokens 13.813 ms
+adapt: step plain 0 1 tokens 13.747 ms
+adapt: step plain 0 1 tokens 13.788 ms
+adapt: step plain 0 1 tokens 13.830 ms
+adapt: step plain 0 1 tokens 13.838 ms
+adapt: step plain 0 1 tokens 13.867 ms
+adapt: step plain 0 1 tokens 13.736 ms
+adapt: step plain 0 1 tokens 13.808 ms
+adapt: step plain 0 1 tokens 13.815 ms
+adapt: step plain 0 1 tokens 13.803 ms
+adapt: step plain 0 1 tokens 13.731 ms
+adapt: step plain 0 1 tokens 13.733 ms
+adapt: step plain 0 1 tokens 13.800 ms
+adapt: step plain 0 1 tokens 13.760 ms
+adapt: step plain 0 1 tokens 13.731 ms
+adapt: step plain 0 1 tokens 13.756 ms
+adapt: step plain 0 1 tokens 13.736 ms
+adapt: step plain 0 1 tokens 13.700 ms
+adapt: step plain 0 1 tokens 13.770 ms
+adapt: step plain 0 1 tokens 13.781 ms
+adapt: step plain 0 1 tokens 13.768 ms
+adapt: step plain 0 1 tokens 13.778 ms
+adapt: step plain 0 1 tokens 14.091 ms
+adapt: step plain 0 1 tokens 14.021 ms
+adapt: step plain 0 1 tokens 13.759 ms
+adapt: step plain 0 1 tokens 13.800 ms
+adapt: step plain 0 1 tokens 13.827 ms
+adapt: step plain 0 1 tokens 13.588 ms
+adapt: step plain 0 1 tokens 13.759 ms
+adapt: step plain 0 1 tokens 13.691 ms
+adapt: step plain 0 1 tokens 14.235 ms
+adapt: step plain 0 1 tokens 13.818 ms
+adapt: step plain 0 1 tokens 13.686 ms
+adapt: step plain 0 1 tokens 13.664 ms
+adapt: step plain 0 1 tokens 13.683 ms
+adapt: step plain 0 1 tokens 13.752 ms
+adapt: step plain 0 1 tokens 14.099 ms
+adapt: step plain 0 1 tokens 13.888 ms
+adapt: step plain 0 1 tokens 13.697 ms
+adapt: step plain 0 1 tokens 13.840 ms
+adapt: step plain 0 1 tokens 13.731 ms
+adapt: step plain 0 1 tokens 13.821 ms
+adapt: step plain 0 1 tokens 13.694 ms
+adapt: step plain 0 1 tokens 13.806 ms
+adapt: step plain 0 1 tokens 13.822 ms
+adapt: step plain 0 1 tokens 13.916 ms
+adapt: step plain 0 1 tokens 13.915 ms
+adapt: step plain 0 1 tokens 13.899 ms
+adapt: step plain 0 1 tokens 13.983 ms
+adapt: step plain 0 1 tokens 13.904 ms
+adapt: step plain 0 1 tokens 13.876 ms
+adapt: step plain 0 1 tokens 14.305 ms
+adapt: step plain 0 1 tokens 14.113 ms
+adapt: step plain 0 1 tokens 13.926 ms
+adapt: step plain 0 1 tokens 13.891 ms
+adapt: step plain 0 1 tokens 13.984 ms
+adapt: step plain 0 1 tokens 13.861 ms
+adapt: step plain 0 1 tokens 14.134 ms
+adapt: step plain 0 1 tokens 14.188 ms
+adapt: step plain 0 1 tokens 13.955 ms
+adapt: step plain 0 1 tokens 13.895 ms
+adapt: step plain 0 1 tokens 14.170 ms
+adapt: step plain 0 1 tokens 13.745 ms
+adapt: step plain 0 1 tokens 13.786 ms
+adapt: step plain 0 1 tokens 13.842 ms
+adapt: step plain 0 1 tokens 13.722 ms
+adapt: step plain 0 1 tokens 13.680 ms
+adapt: step plain 0 1 tokens 13.665 ms
+ids[len4k]: [18, 25, 68063, 153961, 185473, 279, 149922, 220, 68366, 150983, 14, 71, 13, 149897, 150514, 151226, 160172, 149876, 150244, 152275, 149922, 220, 19, 25, 68018, 153961, 149894, 149876, 150244, 154182, 149881, 149876, 150244, 151390, 149922, 220, 69580, 150983, 14, 71, 13, 150847, 150161, 150038, 150441, 149876, 150514, 151226, 152925, 150069, 149899, 149876, 150135, 30, 155242, 150039, 169014, 151093, 149910, 151093, 11, 149880, 150372, 149876, 151263, 149920, 149876, 152275, 149922, 149984, 150051, 152750, 13, 200010, 200001, 200008, 371, 150409, 150008, 159978, 149878, 149911, 53551, 67, 153399, 166288, 149879, 151407, 157282, 82, 13, 150860, 172200, 152473, 149882, 153021, 149922, 150161, 150038, 149876, 150514, 151226, 152925, 590, 150069, 11, 149880, 150386, 149922, 149876, 150255, 196976, 1586, 150332, 188936, 82, 8, 150051, 150684, 149876, 151226, 150383, 151433, 150471, 149876, 162610, 279, 193809]
+decode[len4k]: 128 tokens, 1708 ms (74.36 tok/s)
+prefill[len4k]: 4108 tokens, 1182 ms
+spec[len4k]: verify passes=1 proposed=5 accepted=5 (acceptance 100.0%, 6.00 tokens per pass)
+decode overall: 762 tokens after the first, 10025 ms (76.01 tok/s)
+prefill overall: 5328 tokens, 1945 ms (2739.3 tok/s)
+spec: verify passes=6 proposed=27 accepted=22 (acceptance 81.5%, 4.67 tokens per pass)
