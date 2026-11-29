@@ -1,0 +1,2 @@
+[w4 c0] S1 rc 0 2026-11-28 21:01:19 | decode overall: 1532 tokens after the first, 32917 ms (46.54 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
+[w4 c0] P2 rc 0 2026-11-28 21:02:05 | decode overall: 1532 tokens after the first, 32335 ms (47.38 tok/s) | spec: verify passes=4 proposed=17 accepted=12 (acceptance 70.6%, 4.00 tokens per pass)
