@@ -12,10 +12,6 @@
 //! T-row call takes T consecutive positions of one visit of one text, as a verify pass does.
 //! `INKMOE_POOL=<u>`: draw every token's experts from one random pool of u per call (smaller unions, more pairs per expert).
 //!
-//! `INKMOE_DNFORMS=base,dn3,g1,r2,s16,r2s,xc,r2x` (lane ink-metal-mdown, NVFP4, 2..=16 rows): the down forms in one process,
-//! interleaved per round (`INKMOE_ROUNDS`, default 7) instead of the policy list: each bitwise form first checked against
-//! `base` on the full call (output bytes), then down-only (`INKMOE_PROBE` 2) and full-call us per form per round.
-//!
 //! Run it inside a fleetq slot (`fleetq run --host endor --quiet gpu,cpu --mem 8 ...`).
 
 #[cfg(not(target_os = "macos"))]
@@ -236,97 +232,6 @@ fn main() {
                 set_form(None);
                 #[cfg(feature = "ink-probe")]
                 set_skip(0);
-                continue;
-            }
-            if let (Ok(spec), false) = (std::env::var("INKMOE_DNFORMS"), mx || !(2..=16).contains(&tr)) {
-                use intarsia_backend_metal::inkmoe::{set_dn_form, set_dnu3, DnForm};
-                // (name, form, dnu3)
-                let forms: Vec<(String, Option<DnForm>, bool)> = spec
-                    .split(',')
-                    .map(|f| match f.trim() {
-                        "base" => ("base".to_string(), None, false),
-                        "dn3" => ("dn3".to_string(), None, true),
-                        o => (o.to_string(), Some(DnForm::parse(o).unwrap_or_else(|| panic!("INKMOE_DNFORMS: {o}"))), false),
-                    })
-                    .collect();
-                let set = |f: &(String, Option<DnForm>, bool)| {
-                    set_dn_form(f.1);
-                    set_dnu3(Some(f.2));
-                };
-                set_policy(Policy::Auto);
-                // bits: every bitwise form against the first form on the full call
-                set_probe(0);
-                let nchk = ncalls.min(8);
-                let mut want: Vec<Vec<u8>> = Vec::new();
-                for (fi, f) in forms.iter().enumerate() {
-                    set(f);
-                    let mut bad = 0usize;
-                    for (ci, call) in calls.iter().take(nchk).enumerate() {
-                        be.launch(kname, call, 0).unwrap();
-                        be.synchronize(0).unwrap();
-                        let mut got = vec![0u8; tr * H * 2];
-                        be.download(&out, 0, &mut got, 0).unwrap();
-                        if fi == 0 {
-                            want.push(got);
-                        } else {
-                            bad += got.iter().zip(&want[ci]).filter(|(a, b)| a != b).count();
-                        }
-                    }
-                    let probe_only = f.1.is_some_and(|g| g.probe_only());
-                    println!(
-                        "{fmt} T={tr:5} form {:5} bits vs {}: {}",
-                        f.0,
-                        forms[0].0,
-                        if fi == 0 { "reference".to_string() } else if bad == 0 { "identical".to_string() } else if probe_only { format!("differ ({bad} bytes; timing probe)") } else { format!("DIFFER ({bad} bytes)") }
-                    );
-                }
-                let rounds: usize = std::env::var("INKMOE_ROUNDS").ok().and_then(|v| v.parse().ok()).unwrap_or(7);
-                for (probe, what) in [(2u8, "down"), (0u8, "all")] {
-                    set_probe(probe);
-                    let mut us = vec![Vec::new(); forms.len()];
-                    for _ in 0..rounds {
-                        for (fi, f) in forms.iter().enumerate() {
-                            set(f);
-                            let run = |reps: usize| {
-                                for r in 0..reps {
-                                    be.launch(kname, &calls[r % ncalls], 0).unwrap();
-                                }
-                                be.synchronize(0).unwrap();
-                            };
-                            run(ncalls.min(8));
-                            let mut v = Vec::new();
-                            for _ in 0..3 {
-                                let t0 = Instant::now();
-                                run(120);
-                                v.push(t0.elapsed().as_secs_f64() / 120.0 * 1e6);
-                            }
-                            v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                            us[fi].push(v[1]);
-                        }
-                    }
-                    let med = |v: &[f64]| {
-                        let mut v = v.to_vec();
-                        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                        v[v.len() / 2]
-                    };
-                    for (fi, f) in forms.iter().enumerate() {
-                        let ratios: Vec<f64> = us[fi].iter().zip(&us[0]).map(|(a, b)| b / a).collect();
-                        let m = med(&us[fi]);
-                        let share = if probe == 2 { 0.3333 } else { 1.0 };
-                        println!(
-                            "{fmt} T={tr:5} form {:5} {what:4} {m:8.1} us/call (min {:8.1}, max {:8.1})  x{:.3} vs {} (median of {rounds} rounds)  {:6.1} GB/s",
-                            f.0,
-                            us[fi].iter().cloned().fold(f64::MAX, f64::min),
-                            us[fi].iter().cloned().fold(0.0, f64::max),
-                            med(&ratios),
-                            forms[0].0,
-                            mean_union * ebytes as f64 * share / (m * 1e-6) / 1e9
-                        );
-                    }
-                }
-                set_dn_form(None);
-                set_dnu3(None);
-                set_probe(0);
                 continue;
             }
             for &pol in pols {
