@@ -608,16 +608,26 @@ inline void ink_dn_v_impl(device const ushort* h, device const int* ids, device 
     }
     const float g2 = FMT == 0 ? gsc[e * 3u + 2u] : 1.f;
     if (WX) {
-        uint a = 0u;
+        uint a[RL];
+        _Pragma("clang loop unroll(full)")
+        for (uint j = 0; j < RL; ++j) a[j] = 0u;
         for (uint c = li; c < nc; c += INK_LD) {
-            const InkChunk<FMT> k = ink_load_v<FMT, A16, S16>(wr[0], sr[0], c);
-            a ^= k.w[0].x ^ k.w[0].y ^ k.w[0].z ^ k.w[0].w ^ as_type<uint>(k.sc[0]) ^ as_type<uint>(k.sc[1]);
+            InkChunk<FMT> k[RL];
+            _Pragma("clang loop unroll(full)")
+            for (uint j = 0; j < RL; ++j) k[j] = ink_load_v<FMT, A16, S16>(wr[j], sr[j], c);
+            _Pragma("clang loop unroll(full)")
+            for (uint j = 0; j < RL; ++j)
+                a[j] ^= k[j].w[0].x ^ k[j].w[0].y ^ k[j].w[0].z ^ k[j].w[0].w ^ as_type<uint>(k[j].sc[0]) ^ as_type<uint>(k[j].sc[1]);
         }
-        a ^= simd_shuffle_xor(a, 1);
-        a ^= simd_shuffle_xor(a, 2);
-        for (uint q = 0; q < INK_XR; ++q) {
-            if (q >= rows) break;
-            if (li == 0u && n[0] < H) y[(ulong)pl[q] * H + n[0]] = (ushort)(a ^ (a >> 16));
+        _Pragma("clang loop unroll(full)")
+        for (uint j = 0; j < RL; ++j) {
+            uint b = a[j];
+            b ^= simd_shuffle_xor(b, 1);
+            b ^= simd_shuffle_xor(b, 2);
+            for (uint q = 0; q < INK_XR; ++q) {
+                if (q >= rows) break;
+                if (li == 0u && n[j] < H) y[(ulong)pl[q] * H + n[j]] = (ushort)(b ^ (b >> 16));
+            }
         }
         return;
     }
@@ -809,6 +819,8 @@ INK_DN_V(ink_moe_dnv_r2x_nv_a, true, 2u, false, true, false)
 INK_DN_V(ink_moe_dnv_r2x_nv_u, false, 2u, false, true, false)
 INK_DN_V(ink_moe_dnv_wx_nv_a, true, 1u, false, false, true)
 INK_DN_V(ink_moe_dnv_wx_nv_u, false, 1u, false, false, true)
+INK_DN_V(ink_moe_dnv_w2x_nv_a, true, 2u, false, false, true)
+INK_DN_V(ink_moe_dnv_w2x_nv_u, false, 2u, false, false, true)
 
 #define INK_GATHER(NAME, OUT)                                                                                           \
     kernel void NAME(device const ushort* y [[buffer(0)]], device const int* ids [[buffer(1)]],                        \

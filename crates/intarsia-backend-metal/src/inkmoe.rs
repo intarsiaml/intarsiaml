@@ -40,7 +40,7 @@ const ROUTE: &str = "ink_moe_route";
 const GATHER: [&str; 2] = ["ink_moe_gather_bf16", "ink_moe_gather_f32"];
 
 /// Shader entry points of kernels/metal/inkling2_moe.metal.
-pub const SHADERS: [&str; 49] = [
+pub const SHADERS: [&str; 51] = [
     ROUTE,
     "ink_moe_gu_nv_a_x",
     "ink_moe_gu_nv_a",
@@ -93,6 +93,8 @@ pub const SHADERS: [&str; 49] = [
     "ink_moe_dnv_r2x_nv_u",
     "ink_moe_dnv_wx_nv_a",
     "ink_moe_dnv_wx_nv_u",
+    "ink_moe_dnv_w2x_nv_a",
+    "ink_moe_dnv_w2x_nv_u",
 ];
 
 /// The grouped prefill GEMMs on the neural accelerators (kernels/metal/inkling2_moe_nax.metal, metal4.0 library), by
@@ -260,12 +262,14 @@ pub enum DnForm {
     Xc,
     /// timing probe, NOT bitwise: `R2` without activation traffic
     R2x,
-    /// timing probe, NOT bitwise: weight + scale loads only (XOR-reduced), no decode, dot or activations
+    /// timing probe, NOT bitwise: weight + scale loads only (XOR-reduced), no weight decode, dot or activations
     Wx,
+    /// timing probe, NOT bitwise: `Wx` at two output rows per lane (half the threadgroups, two loads in flight per lane)
+    W2x,
 }
 
 impl DnForm {
-    pub const ALL: [DnForm; 7] = [DnForm::G1, DnForm::R2, DnForm::S16, DnForm::R2S, DnForm::Xc, DnForm::R2x, DnForm::Wx];
+    pub const ALL: [DnForm; 8] = [DnForm::G1, DnForm::R2, DnForm::S16, DnForm::R2S, DnForm::Xc, DnForm::R2x, DnForm::Wx, DnForm::W2x];
     pub fn name(self) -> &'static str {
         match self {
             DnForm::G1 => "g1",
@@ -275,13 +279,14 @@ impl DnForm {
             DnForm::Xc => "xc",
             DnForm::R2x => "r2x",
             DnForm::Wx => "wx",
+            DnForm::W2x => "w2x",
         }
     }
     pub fn parse(v: &str) -> Option<DnForm> {
         DnForm::ALL.into_iter().find(|f| f.name() == v.trim())
     }
     pub fn rows_per_lane(self) -> usize {
-        if matches!(self, DnForm::R2 | DnForm::R2S | DnForm::R2x) {
+        if matches!(self, DnForm::R2 | DnForm::R2S | DnForm::R2x | DnForm::W2x) {
             2
         } else {
             1
@@ -292,7 +297,7 @@ impl DnForm {
     }
     /// The timing probes (outputs differ from the shipped kernel).
     pub fn probe_only(self) -> bool {
-        matches!(self, DnForm::Xc | DnForm::R2x | DnForm::Wx)
+        matches!(self, DnForm::Xc | DnForm::R2x | DnForm::Wx | DnForm::W2x)
     }
 }
 
