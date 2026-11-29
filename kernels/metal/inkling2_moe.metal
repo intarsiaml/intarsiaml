@@ -562,6 +562,8 @@ inline void ink_dn_u_impl(device const ushort* h, device const int* ids, device 
 //   two weight chunks in flight; the grid then has half the threadgroups).
 // * S16: NVFP4 scales of a chunk read as one ushort (launcher: only when the scale binding is 2-byte aligned).
 // * XC: timing only, NOT bitwise: every chunk takes the activations of chunk li (no activation traffic).
+// * WX: timing only, NOT bitwise: the weight and scale loads of each chunk once per leader (as the decode-once path), XOR-reduced;
+//   no decode, no dot, no activations (the memory pattern's own ceiling).
 template <uint FMT, bool A16, bool S16>
 inline InkChunk<FMT> ink_load_v(device const uchar* wrow, device const uchar* srow, uint c) {
     if (FMT == 0 && S16) {
@@ -581,7 +583,7 @@ inline InkChunk<FMT> ink_load_v(device const uchar* wrow, device const uchar* sr
     return ink_load<FMT, A16>(wrow, srow, c);
 }
 
-template <uint FMT, bool A16, uint RL, bool S16, bool XC>
+template <uint FMT, bool A16, uint RL, bool S16, bool XC, bool WX = false>
 inline void ink_dn_v_impl(device const ushort* h, device const int* ids, device const uchar* w2, device const uchar* s2,
                           device const float* gsc, device ushort* y, constant OpP& p, uint2 tg, uint sg, uint lane) {
     const uint E = p.b, H = p.d, I = p.e, P = p.a * p.c;
@@ -605,6 +607,20 @@ inline void ink_dn_v_impl(device const ushort* h, device const int* ids, device 
         sr[j] = s2 + p.s2 + rn * (nc * SB);
     }
     const float g2 = FMT == 0 ? gsc[e * 3u + 2u] : 1.f;
+    if (WX) {
+        uint a = 0u;
+        for (uint c = li; c < nc; c += INK_LD) {
+            const InkChunk<FMT> k = ink_load_v<FMT, A16, S16>(wr[0], sr[0], c);
+            a ^= k.w[0].x ^ k.w[0].y ^ k.w[0].z ^ k.w[0].w ^ as_type<uint>(k.sc[0]) ^ as_type<uint>(k.sc[1]);
+        }
+        a ^= simd_shuffle_xor(a, 1);
+        a ^= simd_shuffle_xor(a, 2);
+        for (uint q = 0; q < INK_XR; ++q) {
+            if (q >= rows) break;
+            if (li == 0u && n[0] < H) y[(ulong)pl[q] * H + n[0]] = (ushort)(a ^ (a >> 16));
+        }
+        return;
+    }
     float s[RL][INK_XR];
     _Pragma("clang loop unroll(full)")
     for (uint j = 0; j < RL; ++j)
@@ -771,26 +787,28 @@ INK_DN_U_NB(ink_moe_dn_u3_mx_a, 1, true, 3u)
 INK_DN_U_NB(ink_moe_dn_u3_mx_u, 1, false, 3u)
 // the down variant forms (lane ink-metal-mdown, ink_dn_v_impl): g1 = RL 1 (control), r2 = 2 rows per lane, s16 = ushort
 // scales, r2s = both; xc / r2x = timing probes (no activation traffic, NOT bitwise). NVFP4 only.
-#define INK_DN_V(NAME, A16, RL, S16, XC)                                                                                \
+#define INK_DN_V(NAME, A16, RL, S16, XC, WX)                                                                                 \
     kernel void NAME(device const ushort* h [[buffer(0)]], device const int* ids [[buffer(1)]],                        \
                      device const uchar* w2 [[buffer(2)]], device const uchar* s2 [[buffer(3)]],                        \
                      device const float* gsc [[buffer(4)]], device ushort* y [[buffer(5)]],                             \
                      constant OpP& p [[buffer(6)]], uint2 tg [[threadgroup_position_in_grid]],                          \
                      uint sg [[simdgroup_index_in_threadgroup]], uint lane [[thread_index_in_simdgroup]]) {             \
-        ink_dn_v_impl<0, A16, RL, S16, XC>(h, ids, w2, s2, gsc, y, p, tg, sg, lane);                                   \
+        ink_dn_v_impl<0, A16, RL, S16, XC, WX>(h, ids, w2, s2, gsc, y, p, tg, sg, lane);                                                \
     }
-INK_DN_V(ink_moe_dnv_g1_nv_a, true, 1u, false, false)
-INK_DN_V(ink_moe_dnv_g1_nv_u, false, 1u, false, false)
-INK_DN_V(ink_moe_dnv_r2_nv_a, true, 2u, false, false)
-INK_DN_V(ink_moe_dnv_r2_nv_u, false, 2u, false, false)
-INK_DN_V(ink_moe_dnv_s16_nv_a, true, 1u, true, false)
-INK_DN_V(ink_moe_dnv_s16_nv_u, false, 1u, true, false)
-INK_DN_V(ink_moe_dnv_r2s_nv_a, true, 2u, true, false)
-INK_DN_V(ink_moe_dnv_r2s_nv_u, false, 2u, true, false)
-INK_DN_V(ink_moe_dnv_xc_nv_a, true, 1u, false, true)
-INK_DN_V(ink_moe_dnv_xc_nv_u, false, 1u, false, true)
-INK_DN_V(ink_moe_dnv_r2x_nv_a, true, 2u, false, true)
-INK_DN_V(ink_moe_dnv_r2x_nv_u, false, 2u, false, true)
+INK_DN_V(ink_moe_dnv_g1_nv_a, true, 1u, false, false, false)
+INK_DN_V(ink_moe_dnv_g1_nv_u, false, 1u, false, false, false)
+INK_DN_V(ink_moe_dnv_r2_nv_a, true, 2u, false, false, false)
+INK_DN_V(ink_moe_dnv_r2_nv_u, false, 2u, false, false, false)
+INK_DN_V(ink_moe_dnv_s16_nv_a, true, 1u, true, false, false)
+INK_DN_V(ink_moe_dnv_s16_nv_u, false, 1u, true, false, false)
+INK_DN_V(ink_moe_dnv_r2s_nv_a, true, 2u, true, false, false)
+INK_DN_V(ink_moe_dnv_r2s_nv_u, false, 2u, true, false, false)
+INK_DN_V(ink_moe_dnv_xc_nv_a, true, 1u, false, true, false)
+INK_DN_V(ink_moe_dnv_xc_nv_u, false, 1u, false, true, false)
+INK_DN_V(ink_moe_dnv_r2x_nv_a, true, 2u, false, true, false)
+INK_DN_V(ink_moe_dnv_r2x_nv_u, false, 2u, false, true, false)
+INK_DN_V(ink_moe_dnv_wx_nv_a, true, 1u, false, false, true)
+INK_DN_V(ink_moe_dnv_wx_nv_u, false, 1u, false, false, true)
 
 #define INK_GATHER(NAME, OUT)                                                                                           \
     kernel void NAME(device const ushort* y [[buffer(0)]], device const int* ids [[buffer(1)]],                        \

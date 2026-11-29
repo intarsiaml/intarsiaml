@@ -258,10 +258,12 @@ pub enum DnForm {
     Xc,
     /// timing probe, NOT bitwise: `R2` without activation traffic
     R2x,
+    /// timing probe, NOT bitwise: weight + scale loads only (XOR-reduced), no decode, dot or activations
+    Wx,
 }
 
 impl DnForm {
-    pub const ALL: [DnForm; 6] = [DnForm::G1, DnForm::R2, DnForm::S16, DnForm::R2S, DnForm::Xc, DnForm::R2x];
+    pub const ALL: [DnForm; 7] = [DnForm::G1, DnForm::R2, DnForm::S16, DnForm::R2S, DnForm::Xc, DnForm::R2x, DnForm::Wx];
     pub fn name(self) -> &'static str {
         match self {
             DnForm::G1 => "g1",
@@ -270,6 +272,7 @@ impl DnForm {
             DnForm::R2S => "r2s",
             DnForm::Xc => "xc",
             DnForm::R2x => "r2x",
+            DnForm::Wx => "wx",
         }
     }
     pub fn parse(v: &str) -> Option<DnForm> {
@@ -287,7 +290,7 @@ impl DnForm {
     }
     /// The timing probes (outputs differ from the shipped kernel).
     pub fn probe_only(self) -> bool {
-        matches!(self, DnForm::Xc | DnForm::R2x)
+        matches!(self, DnForm::Xc | DnForm::R2x | DnForm::Wx)
     }
 }
 
