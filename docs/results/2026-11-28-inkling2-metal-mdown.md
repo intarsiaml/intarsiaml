@@ -2,8 +2,8 @@
 
 Status: **done. NO-GO: no bitwise down form is faster than main's union down kernel; the default is unchanged.** Main
 `40ce5342a` (the Metal default: DFlash2 k7 + cut 0.3, union MoE with `INK_XR = 4` leaders). endor (M5 Max). Every GPU run took
-a fleetq slot (`--quiet gpu,cpu`). The variant kernels and the bench forms are archived on `archive/ink-metal-mdown` (`09a28719e`), not
-merged; `raw/slotP.sh` and `raw/slotQ.sh` need that branch. The PR ships this doc and the clock-gated A/B rule `raw/gate.py`.
+a fleetq slot (`--quiet gpu,cpu`). The variant kernels and the bench forms are archived on `archive/ink-metal-mdown` (`32ac70d0a`), not
+merged; `raw/slotP.sh` and `raw/slotQ.sh` build from that branch, and `raw/slotR.sh` runs a bench prebuilt from it. The PR ships this doc and the clock-gated A/B rule `raw/gate.py`.
 
 ## Why this lane
 
@@ -50,38 +50,53 @@ Reading it:
 - **The T = 4 rows are noisy** (down spans 80 to 94 µs across rounds), so a 1 to 3 % move there means nothing.
 - **Activation traffic is not the limit.** `xc` (no activation loads) is within ±3 % of `base`.
 
-## The memory ceiling (slot Q)
+## Where the down kernel's time goes (slots Q and R)
 
-Slot Q (`#13181`, after a first try `#13179` that stopped at start: the `wx` pipelines were not in `SHADERS`) adds one more
-timing probe, `wx`: each lane issues the same weight and scale loads as the decode-once path (once per chunk per leader) and
-XOR-reduces them. No decode, no dot, no activations. It is the down kernel's memory pattern on its own. Same bench, same
-routing, interleaved with `base`, `g1` and `xc`:
+Two more timing probes, both NOT bitwise, interleaved with `base` and `g1` in the same bench:
+- `wx`: each lane issues the down kernel's own weight and scale loads (once per chunk per leader, as the decode-once path) and
+  XOR-reduces them. No weight decode, no dot, no activations (the two NVFP4 scales are still converted). It is the current load
+  schedule on its own: 32 output rows per threadgroup, 4 lanes per row, one 16-byte chunk in flight per lane.
+- `w2x` (slot R only): `wx` at two output rows per lane, so half the threadgroups and two loads in flight per lane.
 
-| Rows T | base µs | base GB/s | wx µs | wx GB/s | base / ceiling |
-|---:|---:|---:|---:|---:|---:|
-| 2 | 54.1 | 349 | 49.6 | 382 | 91 % |
-| 4 | 80.3 | 352 | 71.1 | 398 | 89 % |
-| 5 | 89.2 | 351 | 76.6 | 409 | 86 % |
-| 6 | 116.7 | 331 | 97.5 | 396 | 84 % |
-| 8 | 141.2 | 284 | 104.3 | 384 | 74 % |
+Slot Q is `#13181` (a first try, `#13179`, stopped at start because the `wx` pipelines were not in `SHADERS`). Slot R is
+`#13188`, with `w2x` added on the archive branch (`32ac70d0a`). Slot R's rounds are tight (spread under 3 % except one `base`
+round at T = 2), so its numbers are below. Slot Q agrees within 1 to 2 % on `wx` and on `base` at T ≤ 5, and its T = 6 and 8
+`base` rounds were noisy. Down only:
 
-(`g1` and `xc` repeat slot P: within 1 % of `base` at T = 2 to 6. At T = 8 this slot's spread is wide, 127 to 198 µs, so read
-only `wx` there. Absolute µs differ between slots, e.g. T = 5 base 113.6 in P vs 89.2 in Q for the same bytes; the
-interleaved ratios are what count.)
+| Rows T | base µs | base GB/s | wx GB/s | w2x GB/s | base / wx | gate+up GB/s (same call) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 54.8 | 345 | 381 | 377 | 91 % | 449 |
+| 4 | 79.5 | 356 | 407 | 398 | 88 % | 447 |
+| 5 | 89.1 | 352 | 408 | 406 | 86 % | 445 |
+| 6 | 103.4 | 373 | 424 | 418 | 88 % | 450 |
+| 8 | 116.2 | 344 | 412 | 412 | 83 % | 420 |
+
+The gate+up column is the full call minus down: bytes = full-call bytes minus down bytes, time = full-call µs minus down µs. It
+includes the small gather kernel. Absolute µs differ between slots (T = 5 `base` was 113.6 in P, 89.2 in Q and 89.1 in R for
+the same bytes); the interleaved ratios are what count.
 
 Reading it:
-- **The ceiling is about 380 to 410 GB/s, not the ~520 GB/s peak** the verify lane quoted as headroom. The scattered
-  1.5 MB expert blocks, over 5 rotating layer copies, are the limit of this access pattern.
-- **At T ≤ 4 `base` is at about 90 % of that ceiling.** Decode plus dot cost about 10 %.
-- **The gap grows with T: 26 % of the kernel at T = 8.** A leader then serves up to 4 pairs and runs 4 dot chains per decoded
-  chunk, and the `wx` probe also frees the decode's registers. Activation traffic is not it (`xc`).
-- **What a perfect down kernel would be worth:** weighted by the verify row mix (F3 trace), the saving is about 15 µs per visit,
-  0.73 ms per pass, **at most 3.2 % of the mean 22.88 ms verify pass** (about 2.5 % of decode). That bound assumes free decode
-  and dot. The exact forms tried here captured none of it, and the decode-once threshold that trades registers for decode work
-  (`INTARSIA_INK_MOE_DEC1`) was already tuned to n = 2 in lane ink-batch (`2026-11-21-inkling2-batch.md`, #11506).
+- **The down kernel's load schedule tops out at about 380 to 420 GB/s.** That is a property of the schedule, not of the memory
+  system: gate+up of the same experts, in the same call, streams at about 445 to 450 GB/s at T ≤ 6. The verify lane's ~520 GB/s
+  is the chip peak and no expert kernel here reaches it.
+- **More loads in flight per lane do not lift it.** `w2x` (2 rows per lane) is within 2 % of `wx` at every T, so the
+  rows-per-lane geometry family is exhausted. One difference with gate+up is left untested: a gate+up row step reads 128
+  contiguous bytes per row (8 lanes × 16 B), a down row step only 64 (4 lanes × 16 B). A bitwise down form could read two of a
+  lane's chunks per step (the same chunk ownership and chain) to match it. Main's `dn3` (3 chunks ahead) is the closest
+  existing form, and it won only at T = 2.
+- **Within the schedule, decode plus dot cost 9 to 14 % at T ≤ 6, 17 % at T = 8.** A leader then serves up to 4 pairs and runs
+  4 dot chains per decoded chunk, and `wx` also frees the decode's registers. Activation traffic is not it (`xc`).
+- **What a perfect down kernel would be worth.** Weighted by the verify row mix (F3 trace) and over 48 layer visits:
+  - Streaming at gate+up's 445 GB/s, the saving is about 17.5 µs per visit, 0.84 ms per pass: **at most 3.7 % of the mean
+    22.88 ms verify pass**.
+  - At the current schedule's `wx` rate, it is about 11 µs per visit, 0.52 ms per pass, 2.3 %.
+  - Both bounds assume free decode and dot. The exact forms tried here captured none of it. The decode-once threshold, which
+    trades registers for decode work (`INTARSIA_INK_MOE_DEC1`), was already tuned to n = 2 in lane ink-batch
+    (`2026-11-21-inkling2-batch.md`, #11506).
 
-Verdict: the down kernel is near its memory pattern's ceiling where most passes are (R = 2 to 4) and the rest is bounded at a
-few percent of the pass. The lane closes without a rewrite.
+Verdict: no bitwise down form found here is faster, and the whole remaining down headroom is bounded at under 4 % of a verify
+pass. The lane closes without a rewrite. The one untested idea (two chunks per lane per step, 128-byte row reads) is listed
+above with that bound.
 
 ## Tooling kept: the clock-gated A/B rule
 

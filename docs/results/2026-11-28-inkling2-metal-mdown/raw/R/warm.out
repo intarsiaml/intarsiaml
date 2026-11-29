@@ -1,0 +1,11 @@
+== NVFP4 experts, 5 layer copies of 573 MB
+nv T=    4 Auto         all          203.0 us/call (min    202.0)  union  19.0 experts   418.3 GB/s
+nv T=    4 Union        all          202.1 us/call (min    201.7)  union  19.0 experts   420.2 GB/s
+nv T=    4 Pair         all          217.9 us/call (min    217.1)  union  19.0 experts   389.6 GB/s
+nv T=    4 Fused        all          218.4 us/call (min    217.8)  union  19.0 experts   388.8 GB/s
+nv T=    4 UnionFused   all          201.9 us/call (min    201.3)  union  19.0 experts   420.6 GB/s
+nv T=    8 Auto         all          304.9 us/call (min    301.8)  union  26.8 experts   393.8 GB/s
+nv T=    8 Union        all          304.2 us/call (min    302.6)  union  26.8 experts   394.8 GB/s
+nv T=    8 Pair         all          378.5 us/call (min    376.5)  union  26.8 experts   317.3 GB/s
+nv T=    8 Fused        all          375.0 us/call (min    372.5)  union  26.8 experts   320.2 GB/s
+nv T=    8 UnionFused   all          313.7 us/call (min    310.8)  union  26.8 experts   382.8 GB/s

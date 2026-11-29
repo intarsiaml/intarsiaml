@@ -1,0 +1,67 @@
+fleetq: #13188 waiting (#1 in line): needs gpu quiet on endor, but #13187 "p8-dflash2-g0" (josef@endor) loads it
+fleetq: #13188 running on endor: docs/results/2026-11-28-inkling2-metal-mdown/raw/slotR.sh
+slot R start 19:23:45 bench md5 346fd6f8a8918a65d04a75d93d409a70
+forms rc 0 19:24:13
+== NVFP4 experts, 5 layer copies of 573 MB
+nv T=    2 form base  bits vs base: reference
+nv T=    2 form g1    bits vs base: identical
+nv T=    2 form wx    bits vs base: differ (73546 bytes; timing probe)
+nv T=    2 form w2x   bits vs base: differ (73546 bytes; timing probe)
+nv T=    2 form base  down     54.8 us/call (min     54.3, max     67.1)  x1.000 vs base (median of 7 rounds)   345.2 GB/s
+nv T=    2 form g1    down     54.1 us/call (min     53.6, max     55.1)  x1.010 vs base (median of 7 rounds)   349.7 GB/s
+nv T=    2 form wx    down     49.7 us/call (min     49.1, max     50.3)  x1.101 vs base (median of 7 rounds)   380.6 GB/s
+nv T=    2 form w2x   down     50.1 us/call (min     49.8, max     50.8)  x1.088 vs base (median of 7 rounds)   377.2 GB/s
+nv T=    2 form base  all     139.0 us/call (min    138.6, max    140.7)  x1.000 vs base (median of 7 rounds)   408.3 GB/s
+nv T=    2 form g1    all     138.9 us/call (min    138.3, max    139.6)  x1.003 vs base (median of 7 rounds)   408.3 GB/s
+nv T=    2 form wx    all     134.4 us/call (min    133.4, max    135.6)  x1.036 vs base (median of 7 rounds)   422.0 GB/s
+nv T=    2 form w2x   all     134.2 us/call (min    133.6, max    136.0)  x1.035 vs base (median of 7 rounds)   422.8 GB/s
+nv T=    4 form base  bits vs base: reference
+nv T=    4 form g1    bits vs base: identical
+nv T=    4 form wx    bits vs base: differ (147137 bytes; timing probe)
+nv T=    4 form w2x   bits vs base: differ (147137 bytes; timing probe)
+nv T=    4 form base  down     79.5 us/call (min     79.1, max     81.4)  x1.000 vs base (median of 7 rounds)   355.9 GB/s
+nv T=    4 form g1    down     79.4 us/call (min     79.1, max     82.0)  x1.003 vs base (median of 7 rounds)   356.6 GB/s
+nv T=    4 form wx    down     69.6 us/call (min     69.3, max     74.0)  x1.141 vs base (median of 7 rounds)   406.6 GB/s
+nv T=    4 form w2x   down     71.1 us/call (min     70.4, max     73.8)  x1.119 vs base (median of 7 rounds)   398.1 GB/s
+nv T=    4 form base  all     206.3 us/call (min    203.5, max    214.9)  x1.000 vs base (median of 7 rounds)   411.7 GB/s
+nv T=    4 form g1    all     206.5 us/call (min    204.0, max    212.3)  x1.008 vs base (median of 7 rounds)   411.2 GB/s
+nv T=    4 form wx    all     196.2 us/call (min    193.3, max    222.5)  x1.050 vs base (median of 7 rounds)   432.8 GB/s
+nv T=    4 form w2x   all     196.3 us/call (min    195.0, max    202.6)  x1.056 vs base (median of 7 rounds)   432.5 GB/s
+nv T=    5 form base  bits vs base: reference
+nv T=    5 form g1    bits vs base: identical
+nv T=    5 form wx    bits vs base: differ (183926 bytes; timing probe)
+nv T=    5 form w2x   bits vs base: differ (183926 bytes; timing probe)
+nv T=    5 form base  down     89.1 us/call (min     88.6, max     90.1)  x1.000 vs base (median of 7 rounds)   351.8 GB/s
+nv T=    5 form g1    down     88.7 us/call (min     88.3, max     89.1)  x1.009 vs base (median of 7 rounds)   353.5 GB/s
+nv T=    5 form wx    down     76.8 us/call (min     76.3, max     78.1)  x1.155 vs base (median of 7 rounds)   408.0 GB/s
+nv T=    5 form w2x   down     77.2 us/call (min     76.8, max     77.7)  x1.154 vs base (median of 7 rounds)   406.0 GB/s
+nv T=    5 form base  all     230.1 us/call (min    229.3, max    232.4)  x1.000 vs base (median of 7 rounds)   408.8 GB/s
+nv T=    5 form g1    all     229.1 us/call (min    228.6, max    231.6)  x1.005 vs base (median of 7 rounds)   410.5 GB/s
+nv T=    5 form wx    all     218.2 us/call (min    216.4, max    222.1)  x1.058 vs base (median of 7 rounds)   431.1 GB/s
+nv T=    5 form w2x   all     219.1 us/call (min    218.8, max    222.3)  x1.050 vs base (median of 7 rounds)   429.3 GB/s
+nv T=    6 form base  bits vs base: reference
+nv T=    6 form g1    bits vs base: identical
+nv T=    6 form wx    bits vs base: differ (220714 bytes; timing probe)
+nv T=    6 form w2x   bits vs base: differ (220714 bytes; timing probe)
+nv T=    6 form base  down    103.4 us/call (min    102.9, max    107.1)  x1.000 vs base (median of 7 rounds)   373.2 GB/s
+nv T=    6 form g1    down    103.5 us/call (min    102.7, max    104.6)  x1.001 vs base (median of 7 rounds)   373.0 GB/s
+nv T=    6 form wx    down     91.1 us/call (min     90.5, max     92.3)  x1.136 vs base (median of 7 rounds)   423.5 GB/s
+nv T=    6 form w2x   down     92.5 us/call (min     91.5, max     94.4)  x1.120 vs base (median of 7 rounds)   417.5 GB/s
+nv T=    6 form base  all     274.9 us/call (min    268.0, max    289.6)  x1.000 vs base (median of 7 rounds)   421.3 GB/s
+nv T=    6 form g1    all     273.6 us/call (min    267.8, max    293.0)  x1.000 vs base (median of 7 rounds)   423.2 GB/s
+nv T=    6 form wx    all     266.6 us/call (min    257.4, max    275.1)  x1.042 vs base (median of 7 rounds)   434.4 GB/s
+nv T=    6 form w2x   all     268.8 us/call (min    257.0, max    275.4)  x1.040 vs base (median of 7 rounds)   430.9 GB/s
+nv T=    8 form base  bits vs base: reference
+nv T=    8 form g1    bits vs base: identical
+nv T=    8 form wx    bits vs base: differ (294247 bytes; timing probe)
+nv T=    8 form w2x   bits vs base: differ (294247 bytes; timing probe)
+nv T=    8 form base  down    116.2 us/call (min    115.3, max    123.8)  x1.000 vs base (median of 7 rounds)   344.4 GB/s
+nv T=    8 form g1    down    115.9 us/call (min    115.3, max    123.1)  x1.004 vs base (median of 7 rounds)   345.3 GB/s
+nv T=    8 form wx    down     97.2 us/call (min     95.9, max     98.2)  x1.203 vs base (median of 7 rounds)   411.9 GB/s
+nv T=    8 form w2x   down     97.1 us/call (min     96.5, max     98.3)  x1.197 vs base (median of 7 rounds)   412.2 GB/s
+nv T=    8 form base  all     307.1 us/call (min    305.5, max    334.7)  x1.000 vs base (median of 7 rounds)   391.1 GB/s
+nv T=    8 form g1    all     307.1 us/call (min    304.3, max    339.7)  x1.000 vs base (median of 7 rounds)   391.1 GB/s
+nv T=    8 form wx    all     290.5 us/call (min    287.5, max    307.7)  x1.062 vs base (median of 7 rounds)   413.4 GB/s
+nv T=    8 form w2x   all     291.3 us/call (min    286.7, max    307.9)  x1.056 vs base (median of 7 rounds)   412.3 GB/s
+slot R end 19:24:13
+fleetq: #13188 done (exit 0)
