@@ -40,7 +40,7 @@ const ROUTE: &str = "ink_moe_route";
 const GATHER: [&str; 2] = ["ink_moe_gather_bf16", "ink_moe_gather_f32"];
 
 /// Shader entry points of kernels/metal/inkling2_moe.metal.
-pub const SHADERS: [&str; 47] = [
+pub const SHADERS: [&str; 49] = [
     ROUTE,
     "ink_moe_gu_nv_a_x",
     "ink_moe_gu_nv_a",
@@ -91,6 +91,8 @@ pub const SHADERS: [&str; 47] = [
     "ink_moe_dnv_xc_nv_u",
     "ink_moe_dnv_r2x_nv_a",
     "ink_moe_dnv_r2x_nv_u",
+    "ink_moe_dnv_wx_nv_a",
+    "ink_moe_dnv_wx_nv_u",
 ];
 
 /// The grouped prefill GEMMs on the neural accelerators (kernels/metal/inkling2_moe_nax.metal, metal4.0 library), by
