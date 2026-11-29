@@ -1,0 +1,2 @@
+[w2 c1] Php1 rc 0 2026-11-28 20:20:17 | decode overall: 762 tokens after the first, 9934 ms (76.71 tok/s) | spec: verify passes=6 proposed=27 accepted=22 (acceptance 81.5%, 4.67 tokens per pass)
+[w2 c1] Shp2 rc 0 2026-11-28 20:20:40 | decode overall: 762 tokens after the first, 10257 ms (74.29 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
