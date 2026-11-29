@@ -1,0 +1,8 @@
+[w1 c1] P1 rc 0 2026-11-28 20:13:19 | decode overall: 762 tokens after the first, 9930 ms (76.74 tok/s) | spec: verify passes=6 proposed=27 accepted=22 (acceptance 81.5%, 4.67 tokens per pass)
+[w1 c1] O2 rc 0 2026-11-28 20:13:43 | decode overall: 762 tokens after the first, 10220 ms (74.56 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
+[w1 c1] S3 rc 0 2026-11-28 20:14:07 | decode overall: 762 tokens after the first, 10317 ms (73.86 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
+[w1 c1] S4 rc 0 2026-11-28 20:14:30 | decode overall: 762 tokens after the first, 10371 ms (73.47 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
+[w1 c1] O5 rc 0 2026-11-28 20:14:54 | decode overall: 762 tokens after the first, 10272 ms (74.18 tok/s) | spec: verify passes=0 proposed=0 accepted=0 (acceptance 0.0%, 0.00 tokens per pass)
+[w1 c1] P6 rc 0 2026-11-28 20:15:19 | decode overall: 762 tokens after the first, 10034 ms (75.94 tok/s) | spec: verify passes=6 proposed=27 accepted=22 (acceptance 81.5%, 4.67 tokens per pass)
+[w1 c1] Ptr rc 0 2026-11-28 20:15:47 | decode overall: 762 tokens after the first, 10025 ms (76.01 tok/s) | spec: verify passes=6 proposed=27 accepted=22 (acceptance 81.5%, 4.67 tokens per pass)
+[w1 c1] Dtr rc 0 2026-11-28 20:16:12 | decode overall: 762 tokens after the first, 8600 ms (88.60 tok/s) | spec: verify passes=232 proposed=580 accepted=334 (acceptance 57.6%, 2.44 tokens per pass)

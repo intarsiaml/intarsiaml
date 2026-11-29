@@ -1,0 +1,1983 @@
+DFlash2 drafter /models/Inkling-2-Mini-DFlash2 (k 4): loaded beside the DSpark default of recipe inkling2 on hip for greedy requests ([tuning.hip] dflash2_draft; sampled requests keep the DSpark draft; INTARSIA_SPEC_DFLASH2_DEFAULT=0 loads the DSpark default alone)
+--spec dflash --spec-draft <model dir> --spec-k 5: the DSpark default of recipe inkling2 on hip ([tuning.hip] mtp_default_k; greedy requests at one sequence; --spec off or INTARSIA_SPEC_DEFAULT=0 turns it off)
+prefill chunk 2048 (recipe inkling2, hip)
+P12 (INTARSIA_INK_PACK12=0 turns it off): unembed (200058 rows) packed lossless to 12 bits (1 tensors, 0.692 GB, was 0.922 GB bf16; escapes 7.49e-5; 0.3 s)
+P12 (INTARSIA_INK_PACK12=0 turns it off): in_proj + wo packed lossless to 12 bits (48 tensors, 0.970 GB, was 1.292 GB bf16; escapes 8.73e-5; 0.4 s)
+inkling2: 24 layers, 48 visits, 144 state slots, loaded in 3.8 s
+dspark: Markov fold [200058 x 256] in 2.8 s
+dspark: draft head mxfp4 [200058 x 2304] in 0.5 s
+dflash: draft of 3 layers (taps [5, 23, 41, 48], block 7) loaded in 3.3 s
+dflash: second draft (greedy requests, k 4) of 5 layers (taps [5, 23, 41, 48], block 8, DFlash2) loaded in 0.2 s
+dflash: second draft's head: the DSpark draft's mxfp4 copy of the unembed, shared
+--spec dflash on hip: verify rows run the row-exact GEMV kernels and the attention one decode call per row (bitwise the single-row decode per row)
+speculative decoding: Dflash, up to 5 drafts per verify pass; verify kernels: embedding=embedding_bf16 rmsnorm=rmsnorm_bf16 ink_in_proj=ink_in_proj_bf16_gemv_rows ink_attn_decode=ink_attn_decode_bf16 matmul=matmul_bf16_gemv_rows conv_mix=conv_mix_bf16 logits=logits_bf16_gemv_rows moe_route=moe_route moe_experts=moe_experts_situ_bf16_rows attn_res_mix=attn_res_mix_bf16 loop_blend=loop_blend_bf16 moe_experts_mxfp8=moe_experts_mxfp8_bf16_rows hc_pre=hc_pre_bf16 matmul=matmul_bf16_gemv qk_norm=qk_norm_bf16 rope=rope_bf16 kv_append=kv_append_bf16 matmul=matmul_bf16 attn_decode=attn_decode_bf16_splitkv add=add_bf16 silu_glu=silu_glu_bf16 matmul_mxfp4=matmul_mxfp4_gemv logits=logits_bf16_gemv matmul_mxfp4=matmul_mxfp4_gemv_rows logits=logits_bf16 attn_decode=attn_decode_bf16_window dyn_conv=dyn_conv_bf16 argmax=argmax_f32 attn_decode=attn_decode_bf16_window_splitkv matmul_p12=matmul_p12_logits_gemv_rows
+sampled requests (temperature > 0): DFlash-family drafting on (recipe inkling2 [tuning.hip] sampled_dflash; INTARSIA_SPEC_SAMPLED_DFLASH=0 turns it off; single sequence, one rank, seed-exact keyed rule)
+loaded Inkling-2-Mini on AMD Radeon Graphics in 9.3s: 24 layers, hidden 2304, act bf16, kv bf16, weights 16.78 GB, context 8192 tokens (recipe builtin:inkling2, chat template chat_template.jinja)
+sampled DFlash-family drafting: draft length per request on (d=0.234,r=0.273/0.498/0.69/0.985/1.211,g=0.95,n0=1,a0=0.6,margin=0,drop=0.05,probe=1,hold=16,hold_max=64,explore=8; INTARSIA_SPEC_SAMPLED_ADAPT=0 turns it off)
+dspark: pos 23 step 0 draft 200008 p1 1.000
+dspark: pos 23 step 1 draft 371 p1 0.997
+dspark: pos 23 step 2 draft 150409 p1 1.000
+dspark: pos 23 step 3 draft 171960 p1 1.000
+dspark: pos 23 step 4 draft 150396 p1 0.961
+spec: keyed draft 8.794 ms, 5 drafts
+spec: token 2 pos 23 drafted 5 accepted 4 emits 5 drafts [200008, 371, 150409, 171960, 150396]
+spec: keyed verify 6 rows (logits) 28.727 ms, accept 4.922 ms
+adapt: step pass 5 5 tokens 42.483 ms
+dspark: pos 28 step 0 draft 150396 p1 0.997
+dspark: pos 28 step 1 draft 167182 p1 1.000
+dspark: pos 28 step 2 draft 167182 p1 0.993
+dspark: pos 28 step 3 draft 151098 p1 0.761
+spec: keyed draft 3.476 ms, 4 drafts
+spec: token 7 pos 28 drafted 4 accepted 2 emits 3 drafts [150396, 167182, 167182, 151098]
+spec: keyed verify 5 rows (logits) 25.172 ms, accept 3.156 ms
+adapt: step pass 4 3 tokens 31.831 ms
+dspark: pos 31 step 0 draft 151098 p1 0.996
+dspark: pos 31 step 1 draft 149878 p1 0.943
+dspark: pos 31 step 2 draft 150046 p1 0.983
+dspark: pos 31 step 3 draft 151170 p1 1.000
+spec: keyed draft 3.188 ms, 4 drafts
+spec: token 10 pos 31 drafted 4 accepted 4 emits 5 drafts [151098, 149878, 150046, 151170]
+spec: keyed verify 5 rows (logits) 22.203 ms, accept 4.952 ms
+adapt: step pass 4 5 tokens 30.369 ms
+dspark: pos 36 step 0 draft 150078 p1 0.489
+spec: keyed draft 3.420 ms, 0 drafts
+adapt: step empty 0 1 tokens 19.420 ms
+dspark: pos 37 step 0 draft 150893 p1 0.888
+dspark: pos 37 step 1 draft 149911 p1 0.831
+dspark: pos 37 step 2 draft 4123 p1 1.000
+dspark: pos 37 step 3 draft 13 p1 0.998
+spec: keyed draft 3.144 ms, 4 drafts
+spec: token 16 pos 37 drafted 4 accepted 1 emits 2 drafts [150893, 149911, 4123, 13]
+spec: keyed verify 5 rows (logits) 22.308 ms, accept 2.205 ms
+adapt: step pass 4 2 tokens 27.684 ms
+dspark: pos 39 step 0 draft 13 p1 0.622
+dspark: pos 39 step 1 draft 166910 p1 0.721
+spec: keyed draft 3.041 ms, 1 drafts
+spec: token 18 pos 39 drafted 1 accepted 1 emits 2 drafts [13]
+spec: keyed verify 2 rows (logits) 17.778 ms, accept 2.314 ms
+adapt: step pass 1 2 tokens 23.153 ms
+dspark: pos 41 step 0 draft 150396 p1 0.953
+dspark: pos 41 step 1 draft 167182 p1 0.989
+dspark: pos 41 step 2 draft 13 p1 0.991
+dspark: pos 41 step 3 draft 174520 p1 0.828
+spec: keyed draft 3.111 ms, 4 drafts
+spec: token 20 pos 41 drafted 4 accepted 0 emits 1 drafts [150396, 167182, 13, 174520]
+spec: keyed verify 5 rows (logits) 21.957 ms, accept 1.349 ms
+adapt: step pass 4 1 tokens 26.433 ms
+dspark: pos 42 step 0 draft 4123 p1 1.000
+dspark: pos 42 step 1 draft 150396 p1 0.785
+dspark: pos 42 step 2 draft 13 p1 0.568
+spec: keyed draft 3.095 ms, 2 drafts
+spec: token 21 pos 42 drafted 2 accepted 1 emits 2 drafts [4123, 150396]
+spec: keyed verify 3 rows (logits) 20.559 ms, accept 2.325 ms
+adapt: step pass 2 2 tokens 26.001 ms
+dspark: pos 44 step 0 draft 167182 p1 0.690
+dspark: pos 44 step 1 draft 13 p1 1.000
+dspark: pos 44 step 2 draft 174520 p1 0.994
+spec: keyed draft 3.081 ms, 3 drafts
+spec: token 23 pos 44 drafted 3 accepted 1 emits 2 drafts [167182, 13, 174520]
+spec: keyed verify 4 rows (logits) 22.109 ms, accept 2.150 ms
+adapt: step pass 3 2 tokens 27.359 ms
+dspark: pos 46 step 0 draft 150054 p1 0.571
+dspark: pos 46 step 1 draft 11 p1 0.765
+spec: keyed draft 3.117 ms, 1 drafts
+spec: token 25 pos 46 drafted 1 accepted 0 emits 1 drafts [150054]
+spec: keyed verify 2 rows (logits) 15.352 ms, accept 1.248 ms
+adapt: step pass 1 1 tokens 19.736 ms
+dspark: pos 47 step 0 draft 75003 p1 0.275
+spec: keyed draft 2.983 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.314 ms
+dspark: pos 48 step 0 draft 14 p1 0.809
+dspark: pos 48 step 1 draft 78740 p1 0.639
+dspark: pos 48 step 2 draft 154092 p1 0.516
+spec: keyed draft 2.988 ms, 2 drafts
+spec: token 27 pos 48 drafted 2 accepted 1 emits 2 drafts [14, 78740]
+spec: keyed verify 3 rows (logits) 17.614 ms, accept 2.370 ms
+adapt: step pass 2 2 tokens 22.991 ms
+dspark: pos 50 step 0 draft 11 p1 0.830
+dspark: pos 50 step 1 draft 155595 p1 0.599
+spec: keyed draft 3.053 ms, 1 drafts
+spec: token 29 pos 50 drafted 1 accepted 0 emits 1 drafts [11]
+spec: keyed verify 2 rows (logits) 15.602 ms, accept 1.298 ms
+adapt: step pass 1 1 tokens 19.968 ms
+dspark: pos 51 step 0 draft 11 p1 0.998
+dspark: pos 51 step 1 draft 154092 p1 0.757
+dspark: pos 51 step 2 draft 155595 p1 0.845
+dspark: pos 51 step 3 draft 11 p1 0.999
+spec: keyed draft 3.145 ms, 4 drafts
+spec: token 30 pos 51 drafted 4 accepted 1 emits 2 drafts [11, 154092, 155595, 11]
+spec: keyed verify 5 rows (logits) 21.371 ms, accept 2.532 ms
+adapt: step pass 4 2 tokens 27.065 ms
+dspark: pos 53 step 0 draft 176257 p1 0.390
+spec: keyed draft 2.986 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.445 ms
+dspark: pos 54 step 0 draft 30726 p1 0.845
+dspark: pos 54 step 1 draft 151170 p1 0.389
+spec: keyed draft 3.066 ms, 1 drafts
+spec: token 33 pos 54 drafted 1 accepted 0 emits 1 drafts [30726]
+spec: keyed verify 2 rows (logits) 15.458 ms, accept 1.262 ms
+adapt: step pass 1 1 tokens 19.806 ms
+dspark: pos 55 step 0 draft 178287 p1 0.958
+dspark: pos 55 step 1 draft 155582 p1 0.957
+dspark: pos 55 step 2 draft 151170 p1 0.864
+spec: keyed draft 3.071 ms, 3 drafts
+spec: token 34 pos 55 drafted 3 accepted 0 emits 1 drafts [178287, 155582, 151170]
+spec: keyed verify 4 rows (logits) 18.772 ms, accept 1.230 ms
+adapt: step pass 3 1 tokens 23.091 ms
+dspark: pos 56 step 0 draft 14 p1 0.839
+dspark: pos 56 step 1 draft 4988 p1 0.503
+spec: keyed draft 3.032 ms, 1 drafts
+spec: token 35 pos 56 drafted 1 accepted 1 emits 2 drafts [14]
+spec: keyed verify 2 rows (logits) 15.516 ms, accept 2.472 ms
+adapt: step pass 1 2 tokens 21.045 ms
+dspark: pos 58 step 0 draft 11 p1 0.901
+dspark: pos 58 step 1 draft 151624 p1 0.634
+dspark: pos 58 step 2 draft 11 p1 0.806
+spec: keyed draft 3.114 ms, 2 drafts
+spec: token 37 pos 58 drafted 2 accepted 0 emits 1 drafts [11, 151624]
+spec: keyed verify 3 rows (logits) 18.114 ms, accept 1.246 ms
+adapt: step pass 2 1 tokens 22.492 ms
+dspark: pos 59 step 0 draft 151004 p1 0.603
+dspark: pos 59 step 1 draft 11 p1 1.000
+dspark: pos 59 step 2 draft 176257 p1 0.616
+spec: keyed draft 3.091 ms, 2 drafts
+spec: token 38 pos 59 drafted 2 accepted 2 emits 3 drafts [151004, 11]
+spec: keyed verify 3 rows (logits) 17.536 ms, accept 3.506 ms
+adapt: step pass 2 3 tokens 24.152 ms
+dspark: pos 62 step 0 draft 14 p1 0.372
+spec: keyed draft 3.005 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.469 ms
+dspark: pos 63 step 0 draft 3253 p1 0.889
+dspark: pos 63 step 1 draft 13 p1 0.460
+spec: keyed draft 2.945 ms, 1 drafts
+spec: token 42 pos 63 drafted 1 accepted 1 emits 2 drafts [3253]
+spec: keyed verify 2 rows (logits) 15.491 ms, accept 2.405 ms
+adapt: step pass 1 2 tokens 20.860 ms
+dspark: pos 65 step 0 draft 150258 p1 0.820
+dspark: pos 65 step 1 draft 155582 p1 0.477
+spec: keyed draft 3.040 ms, 1 drafts
+spec: token 44 pos 65 drafted 1 accepted 0 emits 1 drafts [150258]
+spec: keyed verify 2 rows (logits) 15.187 ms, accept 1.210 ms
+adapt: step pass 1 1 tokens 19.452 ms
+dspark: pos 66 step 0 draft 155582 p1 0.372
+spec: keyed draft 3.060 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.364 ms
+dspark: pos 67 step 0 draft 14 p1 0.821
+dspark: pos 67 step 1 draft 4988 p1 0.999
+dspark: pos 67 step 2 draft 13 p1 0.952
+spec: keyed draft 2.948 ms, 3 drafts
+spec: token 46 pos 67 drafted 3 accepted 0 emits 1 drafts [14, 4988, 13]
+spec: keyed verify 4 rows (logits) 20.090 ms, accept 1.191 ms
+adapt: step pass 3 1 tokens 24.244 ms
+dspark: pos 68 step 0 draft 174520 p1 0.377
+spec: keyed draft 2.928 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.292 ms
+dspark: pos 69 step 0 draft 149923 p1 0.915
+dspark: pos 69 step 1 draft 151469 p1 0.872
+spec: keyed draft 2.849 ms, 2 drafts
+spec: token 48 pos 69 drafted 2 accepted 2 emits 3 drafts [149923, 151469]
+spec: keyed verify 3 rows (logits) 16.704 ms, accept 3.531 ms
+adapt: step pass 2 3 tokens 23.109 ms
+dspark: pos 72 step 0 draft 77002 p1 0.957
+dspark: pos 72 step 1 draft 157054 p1 0.482
+spec: keyed draft 3.010 ms, 1 drafts
+spec: token 51 pos 72 drafted 1 accepted 0 emits 1 drafts [77002]
+spec: keyed verify 2 rows (logits) 15.370 ms, accept 1.228 ms
+adapt: step pass 1 1 tokens 19.625 ms
+dspark: pos 73 step 0 draft 13 p1 0.893
+dspark: pos 73 step 1 draft 154879 p1 0.993
+spec: keyed draft 2.988 ms, 2 drafts
+spec: token 52 pos 73 drafted 2 accepted 0 emits 1 drafts [13, 154879]
+spec: keyed verify 3 rows (logits) 17.622 ms, accept 1.198 ms
+adapt: step pass 2 1 tokens 21.825 ms
+dspark: pos 74 step 0 draft 13 p1 1.000
+dspark: pos 74 step 1 draft 220 p1 0.293
+spec: keyed draft 2.982 ms, 1 drafts
+spec: token 53 pos 74 drafted 1 accepted 1 emits 2 drafts [13]
+spec: keyed verify 2 rows (logits) 15.441 ms, accept 2.345 ms
+adapt: step pass 1 2 tokens 20.784 ms
+dspark: pos 76 step 0 draft 149911 p1 0.843
+dspark: pos 76 step 1 draft 4123 p1 1.000
+spec: keyed draft 2.963 ms, 2 drafts
+spec: token 55 pos 76 drafted 2 accepted 0 emits 1 drafts [149911, 4123]
+spec: keyed verify 3 rows (logits) 17.475 ms, accept 1.243 ms
+adapt: step pass 2 1 tokens 21.696 ms
+dspark: pos 77 step 0 draft 150396 p1 0.895
+dspark: pos 77 step 1 draft 167182 p1 0.978
+dspark: pos 77 step 2 draft 13 p1 0.998
+dspark: pos 77 step 3 draft 200010 p1 0.989
+dspark: pos 77 step 4 draft 200004 p1 0.861
+spec: keyed draft 3.215 ms, 5 drafts
+spec: token 56 pos 77 drafted 5 accepted 1 emits 2 drafts [150396, 167182, 13, 200010, 200004]
+spec: keyed verify 6 rows (logits) 24.599 ms, accept 2.326 ms
+adapt: step pass 5 2 tokens 30.157 ms
+dspark: pos 79 step 0 draft 82 p1 1.000
+dspark: pos 79 step 1 draft 13 p1 0.967
+spec: keyed draft 2.951 ms, 2 drafts
+spec: token 58 pos 79 drafted 2 accepted 2 emits 3 drafts [82, 13]
+spec: keyed verify 3 rows (logits) 17.377 ms, accept 3.517 ms
+adapt: step pass 2 3 tokens 23.863 ms
+dspark: pos 82 step 0 draft 200001 p1 1.000
+dspark: pos 82 step 1 draft 200004 p1 1.000
+spec: keyed draft 2.981 ms, 2 drafts
+spec: token 61 pos 82 drafted 2 accepted 2 emits 3 drafts [200001, 200004]
+spec: keyed verify 3 rows (logits) 17.077 ms, accept 3.513 ms
+adapt: step pass 2 3 tokens 23.590 ms
+dspark: pos 85 step 0 draft 13 p1 0.999
+dspark: pos 85 step 1 draft 150756 p1 0.762
+spec: keyed draft 2.989 ms, 2 drafts
+spec: token 64 pos 85 drafted 2 accepted 1 emits 2 drafts [13, 150756]
+spec: keyed verify 3 rows (logits) 17.854 ms, accept 2.313 ms
+adapt: step pass 2 2 tokens 23.175 ms
+dspark: pos 87 step 0 draft 155595 p1 0.980
+dspark: pos 87 step 1 draft 155595 p1 0.984
+spec: keyed draft 2.991 ms, 2 drafts
+spec: token 66 pos 87 drafted 2 accepted 0 emits 1 drafts [155595, 155595]
+spec: keyed verify 3 rows (logits) 17.214 ms, accept 1.242 ms
+adapt: step pass 2 1 tokens 21.465 ms
+dspark: pos 88 step 0 draft 150220 p1 0.998
+dspark: pos 88 step 1 draft 155595 p1 0.999
+spec: keyed draft 2.960 ms, 2 drafts
+spec: token 67 pos 88 drafted 2 accepted 0 emits 1 drafts [150220, 155595]
+spec: keyed verify 3 rows (logits) 17.279 ms, accept 1.245 ms
+adapt: step pass 2 1 tokens 21.503 ms
+dspark: pos 89 step 0 draft 627 p1 0.937
+dspark: pos 89 step 1 draft 155595 p1 0.899
+spec: keyed draft 2.973 ms, 2 drafts
+spec: token 68 pos 89 drafted 2 accepted 0 emits 1 drafts [627, 155595]
+spec: keyed verify 3 rows (logits) 17.467 ms, accept 1.227 ms
+adapt: step pass 2 1 tokens 21.682 ms
+dspark: pos 90 step 0 draft 386 p1 0.988
+dspark: pos 90 step 1 draft 155595 p1 0.810
+spec: keyed draft 2.975 ms, 2 drafts
+spec: token 69 pos 90 drafted 2 accepted 0 emits 1 drafts [386, 155595]
+spec: keyed verify 3 rows (logits) 17.229 ms, accept 1.240 ms
+adapt: step pass 2 1 tokens 21.460 ms
+dspark: pos 91 step 0 draft 68026 p1 0.920
+dspark: pos 91 step 1 draft 23058 p1 0.988
+dspark: pos 91 step 2 draft 68063 p1 0.807
+dspark: pos 91 step 3 draft 152024 p1 0.940
+dspark: pos 91 step 4 draft 149944 p1 0.509
+spec: keyed draft 3.248 ms, 4 drafts
+spec: token 70 pos 91 drafted 4 accepted 0 emits 1 drafts [68026, 23058, 68063, 152024]
+spec: keyed verify 5 rows (logits) 22.036 ms, accept 1.201 ms
+adapt: step pass 4 1 tokens 26.501 ms
+dspark: pos 92 step 0 draft 23058 p1 0.996
+dspark: pos 92 step 1 draft 68020 p1 0.996
+spec: keyed draft 3.001 ms, 2 drafts
+spec: token 71 pos 92 drafted 2 accepted 2 emits 3 drafts [23058, 68020]
+spec: keyed verify 3 rows (logits) 17.286 ms, accept 3.549 ms
+adapt: step pass 2 3 tokens 23.856 ms
+dspark: pos 95 step 0 draft 155595 p1 0.525
+dspark: pos 95 step 1 draft 13 p1 0.993
+spec: keyed draft 2.977 ms, 2 drafts
+spec: token 74 pos 95 drafted 2 accepted 1 emits 2 drafts [155595, 13]
+spec: keyed verify 3 rows (logits) 18.007 ms, accept 2.283 ms
+adapt: step pass 2 2 tokens 23.283 ms
+dspark: pos 97 step 0 draft 82 p1 1.000
+dspark: pos 97 step 1 draft 150039 p1 0.344
+spec: keyed draft 2.955 ms, 1 drafts
+spec: token 76 pos 97 drafted 1 accepted 1 emits 2 drafts [82]
+spec: keyed verify 2 rows (logits) 14.737 ms, accept 2.285 ms
+adapt: step pass 1 2 tokens 19.994 ms
+dspark: pos 99 step 0 draft 151549 p1 0.506
+dspark: pos 99 step 1 draft 82 p1 0.960
+spec: keyed draft 2.957 ms, 1 drafts
+spec: token 78 pos 99 drafted 1 accepted 0 emits 1 drafts [151549]
+spec: keyed verify 2 rows (logits) 15.718 ms, accept 1.209 ms
+adapt: step pass 1 1 tokens 19.900 ms
+dspark: pos 100 step 0 draft 165638 p1 0.811
+dspark: pos 100 step 1 draft 13 p1 1.000
+spec: keyed draft 2.938 ms, 2 drafts
+spec: token 79 pos 100 drafted 2 accepted 2 emits 3 drafts [165638, 13]
+spec: keyed verify 3 rows (logits) 18.553 ms, accept 3.492 ms
+adapt: step pass 2 3 tokens 25.002 ms
+dspark: pos 103 step 0 draft 17 p1 1.000
+dspark: pos 103 step 1 draft 13 p1 1.000
+spec: keyed draft 2.992 ms, 2 drafts
+spec: token 82 pos 103 drafted 2 accepted 2 emits 3 drafts [17, 13]
+spec: keyed verify 3 rows (logits) 17.816 ms, accept 3.701 ms
+adapt: step pass 2 3 tokens 24.534 ms
+dspark: pos 106 step 0 draft 149899 p1 0.456
+spec: keyed draft 2.944 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.163 ms
+dspark: pos 107 step 0 draft 149881 p1 0.887
+dspark: pos 107 step 1 draft 151004 p1 0.997
+dspark: pos 107 step 2 draft 151004 p1 0.654
+dspark: pos 107 step 3 draft 23068 p1 0.538
+spec: keyed draft 3.037 ms, 3 drafts
+spec: token 86 pos 107 drafted 3 accepted 0 emits 1 drafts [149881, 151004, 151004]
+spec: keyed verify 4 rows (logits) 19.114 ms, accept 1.089 ms
+adapt: step pass 3 1 tokens 23.256 ms
+dspark: pos 108 step 0 draft 151004 p1 0.995
+dspark: pos 108 step 1 draft 151004 p1 0.993
+spec: keyed draft 2.675 ms, 2 drafts
+spec: token 87 pos 108 drafted 2 accepted 1 emits 2 drafts [151004, 151004]
+spec: keyed verify 3 rows (logits) 17.699 ms, accept 2.122 ms
+adapt: step pass 2 2 tokens 22.512 ms
+dspark: pos 110 step 0 draft 151004 p1 0.902
+dspark: pos 110 step 1 draft 23059 p1 0.999
+spec: keyed draft 2.962 ms, 2 drafts
+spec: token 89 pos 110 drafted 2 accepted 0 emits 1 drafts [151004, 23059]
+spec: keyed verify 3 rows (logits) 17.396 ms, accept 1.108 ms
+adapt: step pass 2 1 tokens 21.480 ms
+dspark: pos 111 step 0 draft 302 p1 1.000
+dspark: pos 111 step 1 draft 188936 p1 0.999
+spec: keyed draft 2.658 ms, 2 drafts
+spec: token 90 pos 111 drafted 2 accepted 2 emits 3 drafts [302, 188936]
+spec: keyed verify 3 rows (logits) 17.556 ms, accept 3.041 ms
+adapt: step pass 2 3 tokens 23.273 ms
+dspark: pos 114 step 0 draft 149935 p1 0.480
+spec: keyed draft 2.927 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.203 ms
+dspark: pos 115 step 0 draft 150054 p1 0.737
+dspark: pos 115 step 1 draft 150258 p1 0.869
+spec: keyed draft 2.828 ms, 2 drafts
+spec: token 94 pos 115 drafted 2 accepted 0 emits 1 drafts [150054, 150258]
+spec: keyed verify 3 rows (logits) 17.587 ms, accept 1.090 ms
+adapt: step pass 2 1 tokens 21.521 ms
+dspark: pos 116 step 0 draft 150190 p1 0.268
+spec: keyed draft 2.646 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.870 ms
+dspark: pos 117 step 0 draft 151346 p1 0.330
+spec: keyed draft 2.790 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.987 ms
+dspark: pos 118 step 0 draft 13 p1 0.981
+dspark: pos 118 step 1 draft 197045 p1 0.688
+dspark: pos 118 step 2 draft 18 p1 1.000
+dspark: pos 118 step 3 draft 13 p1 1.000
+dspark: pos 118 step 4 draft 183089 p1 0.987
+spec: keyed draft 3.106 ms, 5 drafts
+spec: token 97 pos 118 drafted 5 accepted 0 emits 1 drafts [13, 197045, 18, 13, 183089]
+spec: keyed verify 6 rows (logits) 25.078 ms, accept 1.158 ms
+adapt: step pass 5 1 tokens 29.358 ms
+dspark: pos 119 step 0 draft 149879 p1 1.000
+dspark: pos 119 step 1 draft 151938 p1 0.526
+spec: keyed draft 2.954 ms, 2 drafts
+spec: token 98 pos 119 drafted 2 accepted 1 emits 2 drafts [149879, 151938]
+spec: keyed verify 3 rows (logits) 17.594 ms, accept 2.075 ms
+adapt: step pass 2 2 tokens 22.641 ms
+dspark: pos 121 step 0 draft 149919 p1 0.966
+dspark: pos 121 step 1 draft 74061 p1 0.948
+spec: keyed draft 2.956 ms, 2 drafts
+spec: token 100 pos 121 drafted 2 accepted 0 emits 1 drafts [149919, 74061]
+spec: keyed verify 3 rows (logits) 17.324 ms, accept 1.168 ms
+adapt: step pass 2 1 tokens 21.464 ms
+dspark: pos 122 step 0 draft 154305 p1 0.499
+spec: keyed draft 2.921 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.194 ms
+dspark: pos 123 step 0 draft 13 p1 1.000
+dspark: pos 123 step 1 draft 197045 p1 0.823
+spec: keyed draft 2.836 ms, 2 drafts
+spec: token 102 pos 123 drafted 2 accepted 1 emits 2 drafts [13, 197045]
+spec: keyed verify 3 rows (logits) 18.263 ms, accept 2.057 ms
+adapt: step pass 2 2 tokens 23.177 ms
+dspark: pos 125 step 0 draft 18 p1 1.000
+dspark: pos 125 step 1 draft 13 p1 1.000
+spec: keyed draft 2.677 ms, 2 drafts
+spec: token 104 pos 125 drafted 2 accepted 2 emits 3 drafts [18, 13]
+spec: keyed verify 3 rows (logits) 17.228 ms, accept 2.863 ms
+adapt: step pass 2 3 tokens 22.782 ms
+dspark: pos 128 step 0 draft 41844 p1 0.878
+dspark: pos 128 step 1 draft 149880 p1 0.991
+spec: keyed draft 2.895 ms, 2 drafts
+spec: token 107 pos 128 drafted 2 accepted 1 emits 2 drafts [41844, 149880]
+spec: keyed verify 3 rows (logits) 17.816 ms, accept 1.997 ms
+adapt: step pass 2 2 tokens 22.719 ms
+dspark: pos 130 step 0 draft 25 p1 0.502
+dspark: pos 130 step 1 draft 178502 p1 0.880
+spec: keyed draft 2.871 ms, 1 drafts
+spec: token 109 pos 130 drafted 1 accepted 1 emits 2 drafts [25]
+spec: keyed verify 2 rows (logits) 15.324 ms, accept 1.907 ms
+adapt: step pass 1 2 tokens 20.114 ms
+dspark: pos 132 step 0 draft 11 p1 0.917
+dspark: pos 132 step 1 draft 162723 p1 0.918
+dspark: pos 132 step 2 draft 99877 p1 0.265
+spec: keyed draft 3.035 ms, 2 drafts
+spec: token 111 pos 132 drafted 2 accepted 0 emits 1 drafts [11, 162723]
+spec: keyed verify 3 rows (logits) 17.014 ms, accept 1.034 ms
+adapt: step pass 2 1 tokens 21.097 ms
+dspark: pos 133 step 0 draft 156953 p1 0.746
+dspark: pos 133 step 1 draft 151170 p1 0.837
+spec: keyed draft 2.691 ms, 2 drafts
+spec: token 112 pos 133 drafted 2 accepted 0 emits 1 drafts [156953, 151170]
+spec: keyed verify 3 rows (logits) 17.118 ms, accept 1.010 ms
+adapt: step pass 2 1 tokens 20.833 ms
+dspark: pos 134 step 0 draft 11 p1 0.972
+dspark: pos 134 step 1 draft 162723 p1 0.914
+spec: keyed draft 2.650 ms, 2 drafts
+spec: token 113 pos 134 drafted 2 accepted 0 emits 1 drafts [11, 162723]
+spec: keyed verify 3 rows (logits) 17.404 ms, accept 0.923 ms
+adapt: step pass 2 1 tokens 20.992 ms
+dspark: pos 135 step 0 draft 4988 p1 0.571
+dspark: pos 135 step 1 draft 82 p1 0.979
+spec: keyed draft 2.654 ms, 2 drafts
+spec: token 114 pos 135 drafted 2 accepted 0 emits 1 drafts [4988, 82]
+spec: keyed verify 3 rows (logits) 17.169 ms, accept 0.942 ms
+adapt: step pass 2 1 tokens 20.775 ms
+dspark: pos 136 step 0 draft 82 p1 1.000
+spec: keyed draft 2.508 ms, 1 drafts
+adapt: token 115 Stop { k: 2, rate: 0.944185621352217, hold: 16 }
+spec: token 115 pos 136 drafted 1 accepted 0 emits 1 drafts [82]
+spec: keyed verify 2 rows (logits) 14.731 ms, accept 0.884 ms
+adapt: step pass 1 1 tokens 18.132 ms
+adapt: step plain 0 1 tokens 12.995 ms
+adapt: step plain 0 1 tokens 12.958 ms
+adapt: step plain 0 1 tokens 13.092 ms
+adapt: step plain 0 1 tokens 12.966 ms
+adapt: step plain 0 1 tokens 12.980 ms
+adapt: step plain 0 1 tokens 13.108 ms
+adapt: step plain 0 1 tokens 13.123 ms
+adapt: step plain 0 1 tokens 13.038 ms
+adapt: step plain 0 1 tokens 13.070 ms
+adapt: step plain 0 1 tokens 13.067 ms
+adapt: step plain 0 1 tokens 13.097 ms
+adapt: step plain 0 1 tokens 13.054 ms
+ids[warm]: [200001, 200008, 371, 150409, 171960, 149887, 150396, 167182, 149887, 151098, 149878, 150046, 151170, 13, 170289, 150893, 150130, 13, 166910, 149911, 4123, 160385, 167182, 25, 149996, 41844, 14, 31414, 155595, 11, 150054, 172590, 302, 188936, 14, 34313, 196986, 151004, 11, 152710, 14, 3253, 149899, 156953, 187809, 13, 174520, 149923, 151469, 149892, 72727, 155443, 13, 154879, 149899, 150396, 187740, 82, 13, 200010, 200001, 200004, 16, 13, 164575, 180161, 23059, 1926, 220, 68063, 23058, 68020, 152024, 155595, 161580, 82, 150317, 156835, 165638, 13, 149865, 17, 13, 172334, 168241, 150225, 151004, 149880, 172590, 302, 188936, 11, 149880, 151592, 151470, 172997, 152758, 149879, 150130, 150046, 151555, 13, 149865, 18, 13, 150756, 41844, 156672, 25, 162723, 149882, 154395, 14, 33641, 2707, 82, 11, 154458, 151264, 11, 149880, 152710, 149899, 156953, 187809, 149918, 151170, 165077]
+decode[warm]: 128 tokens, 1685 ms (75.39 tok/s)
+prefill[warm]: 23 tokens, 130 ms
+spec[warm]: verify passes=57 proposed=126 accepted=46 (acceptance 36.5%, 1.81 tokens per pass)
+dspark: pos 35 step 0 draft 68079 p1 0.999
+dspark: pos 35 step 1 draft 11 p1 0.991
+dspark: pos 35 step 2 draft 220 p1 0.999
+dspark: pos 35 step 3 draft 68084 p1 1.000
+dspark: pos 35 step 4 draft 11 p1 0.999
+spec: keyed draft 3.208 ms, 5 drafts
+spec: token 2 pos 35 drafted 5 accepted 5 emits 6 drafts [68079, 11, 220, 68084, 11]
+spec: keyed verify 6 rows (logits) 22.222 ms, accept 5.190 ms
+adapt: step pass 5 6 tokens 30.633 ms
+dspark: pos 41 step 0 draft 68063 p1 1.000
+dspark: pos 41 step 1 draft 11 p1 0.991
+dspark: pos 41 step 2 draft 220 p1 1.000
+dspark: pos 41 step 3 draft 68080 p1 1.000
+dspark: pos 41 step 4 draft 11 p1 0.999
+spec: keyed draft 3.643 ms, 5 drafts
+spec: token 8 pos 41 drafted 5 accepted 5 emits 6 drafts [68063, 11, 220, 68080, 11]
+spec: keyed verify 6 rows (logits) 22.290 ms, accept 5.346 ms
+adapt: step pass 5 6 tokens 31.332 ms
+dspark: pos 47 step 0 draft 68107 p1 1.000
+dspark: pos 47 step 1 draft 11 p1 0.996
+dspark: pos 47 step 2 draft 220 p1 1.000
+dspark: pos 47 step 3 draft 68073 p1 1.000
+dspark: pos 47 step 4 draft 11 p1 0.999
+spec: keyed draft 3.667 ms, 5 drafts
+spec: token 14 pos 47 drafted 5 accepted 3 emits 4 drafts [68107, 11, 220, 68073, 11]
+spec: keyed verify 6 rows (logits) 22.065 ms, accept 4.139 ms
+adapt: step pass 5 4 tokens 29.886 ms
+dspark: pos 51 step 0 draft 11 p1 0.995
+dspark: pos 51 step 1 draft 220 p1 1.000
+dspark: pos 51 step 2 draft 68014 p1 0.763
+dspark: pos 51 step 3 draft 4975 p1 0.698
+dspark: pos 51 step 4 draft 220 p1 0.977
+spec: keyed draft 3.609 ms, 5 drafts
+spec: token 18 pos 51 drafted 5 accepted 2 emits 3 drafts [11, 220, 68014, 4975, 220]
+spec: keyed verify 6 rows (logits) 23.670 ms, accept 3.176 ms
+adapt: step pass 5 3 tokens 30.470 ms
+dspark: pos 54 step 0 draft 11 p1 0.969
+dspark: pos 54 step 1 draft 220 p1 0.999
+dspark: pos 54 step 2 draft 68237 p1 0.352
+spec: keyed draft 3.060 ms, 2 drafts
+spec: token 21 pos 54 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.123 ms, accept 3.185 ms
+adapt: step pass 2 3 tokens 23.381 ms
+dspark: pos 57 step 0 draft 11 p1 0.971
+dspark: pos 57 step 1 draft 220 p1 0.998
+dspark: pos 57 step 2 draft 68120 p1 0.405
+spec: keyed draft 3.040 ms, 2 drafts
+spec: token 24 pos 57 drafted 2 accepted 0 emits 1 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.297 ms, accept 0.908 ms
+adapt: step pass 2 1 tokens 21.255 ms
+dspark: pos 58 step 0 draft 11 p1 0.882
+dspark: pos 58 step 1 draft 220 p1 0.983
+dspark: pos 58 step 2 draft 68120 p1 0.378
+spec: keyed draft 2.766 ms, 2 drafts
+spec: token 25 pos 58 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 16.903 ms, accept 2.741 ms
+adapt: step pass 2 3 tokens 22.419 ms
+dspark: pos 61 step 0 draft 11 p1 0.487
+spec: keyed draft 2.944 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.991 ms
+dspark: pos 62 step 0 draft 220 p1 0.997
+dspark: pos 62 step 1 draft 68237 p1 0.381
+spec: keyed draft 2.890 ms, 1 drafts
+spec: token 29 pos 62 drafted 1 accepted 1 emits 2 drafts [220]
+spec: keyed verify 2 rows (logits) 15.181 ms, accept 1.757 ms
+adapt: step pass 1 2 tokens 19.838 ms
+dspark: pos 64 step 0 draft 11 p1 0.819
+dspark: pos 64 step 1 draft 220 p1 0.999
+dspark: pos 64 step 2 draft 68278 p1 0.440
+spec: keyed draft 3.028 ms, 2 drafts
+spec: token 31 pos 64 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.097 ms, accept 2.636 ms
+adapt: step pass 2 3 tokens 22.772 ms
+dspark: pos 67 step 0 draft 11 p1 0.913
+dspark: pos 67 step 1 draft 220 p1 1.000
+dspark: pos 67 step 2 draft 68383 p1 0.152
+spec: keyed draft 2.999 ms, 2 drafts
+spec: token 34 pos 67 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.364 ms, accept 3.090 ms
+adapt: step pass 2 3 tokens 23.468 ms
+dspark: pos 70 step 0 draft 11 p1 0.953
+dspark: pos 70 step 1 draft 220 p1 1.000
+dspark: pos 70 step 2 draft 68383 p1 0.195
+spec: keyed draft 3.050 ms, 2 drafts
+spec: token 37 pos 70 drafted 2 accepted 0 emits 1 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.454 ms, accept 1.296 ms
+adapt: step pass 2 1 tokens 21.808 ms
+dspark: pos 71 step 0 draft 11 p1 0.981
+dspark: pos 71 step 1 draft 220 p1 0.999
+dspark: pos 71 step 2 draft 68337 p1 0.281
+spec: keyed draft 3.059 ms, 2 drafts
+spec: token 38 pos 71 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.620 ms, accept 3.120 ms
+adapt: step pass 2 3 tokens 23.813 ms
+dspark: pos 74 step 0 draft 11 p1 0.687
+dspark: pos 74 step 1 draft 220 p1 1.000
+dspark: pos 74 step 2 draft 68383 p1 0.537
+spec: keyed draft 3.017 ms, 2 drafts
+spec: token 41 pos 74 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.385 ms, accept 3.333 ms
+adapt: step pass 2 3 tokens 23.749 ms
+dspark: pos 77 step 0 draft 11 p1 0.695
+dspark: pos 77 step 1 draft 68014 p1 0.320
+spec: keyed draft 3.007 ms, 1 drafts
+spec: token 44 pos 77 drafted 1 accepted 1 emits 2 drafts [11]
+spec: keyed verify 2 rows (logits) 15.285 ms, accept 2.172 ms
+adapt: step pass 1 2 tokens 20.476 ms
+dspark: pos 79 step 0 draft 68559 p1 0.170
+spec: keyed draft 2.951 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.149 ms
+dspark: pos 80 step 0 draft 11 p1 0.900
+dspark: pos 80 step 1 draft 220 p1 1.000
+dspark: pos 80 step 2 draft 69048 p1 0.131
+spec: keyed draft 2.915 ms, 2 drafts
+spec: token 47 pos 80 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.238 ms, accept 3.254 ms
+adapt: step pass 2 3 tokens 23.417 ms
+dspark: pos 83 step 0 draft 11 p1 0.943
+dspark: pos 83 step 1 draft 220 p1 0.999
+dspark: pos 83 step 2 draft 68800 p1 0.111
+spec: keyed draft 2.997 ms, 2 drafts
+spec: token 50 pos 83 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.447 ms, accept 3.286 ms
+adapt: step pass 2 3 tokens 23.740 ms
+dspark: pos 86 step 0 draft 11 p1 0.928
+dspark: pos 86 step 1 draft 220 p1 1.000
+dspark: pos 86 step 2 draft 69663 p1 0.068
+spec: keyed draft 3.027 ms, 2 drafts
+spec: token 53 pos 86 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.118 ms, accept 3.223 ms
+adapt: step pass 2 3 tokens 23.378 ms
+dspark: pos 89 step 0 draft 11 p1 0.946
+dspark: pos 89 step 1 draft 220 p1 0.999
+dspark: pos 89 step 2 draft 70293 p1 0.101
+spec: keyed draft 3.023 ms, 2 drafts
+spec: token 56 pos 89 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.763 ms, accept 3.606 ms
+adapt: step pass 2 3 tokens 24.404 ms
+dspark: pos 92 step 0 draft 11 p1 0.957
+dspark: pos 92 step 1 draft 220 p1 1.000
+dspark: pos 92 step 2 draft 70518 p1 0.134
+spec: keyed draft 3.009 ms, 2 drafts
+spec: token 59 pos 92 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.314 ms, accept 3.335 ms
+adapt: step pass 2 3 tokens 23.669 ms
+dspark: pos 95 step 0 draft 11 p1 0.978
+dspark: pos 95 step 1 draft 220 p1 1.000
+dspark: pos 95 step 2 draft 70293 p1 0.137
+spec: keyed draft 3.036 ms, 2 drafts
+spec: token 62 pos 95 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.181 ms, accept 2.953 ms
+adapt: step pass 2 3 tokens 23.184 ms
+dspark: pos 98 step 0 draft 11 p1 0.965
+dspark: pos 98 step 1 draft 220 p1 1.000
+dspark: pos 98 step 2 draft 69526 p1 0.103
+spec: keyed draft 3.055 ms, 2 drafts
+spec: token 65 pos 98 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.393 ms, accept 4.862 ms
+adapt: step pass 2 3 tokens 25.325 ms
+dspark: pos 101 step 0 draft 11 p1 0.979
+dspark: pos 101 step 1 draft 220 p1 1.000
+dspark: pos 101 step 2 draft 69015 p1 0.112
+spec: keyed draft 3.798 ms, 2 drafts
+spec: token 68 pos 101 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.421 ms, accept 2.660 ms
+adapt: step pass 2 3 tokens 23.891 ms
+dspark: pos 104 step 0 draft 11 p1 0.952
+dspark: pos 104 step 1 draft 220 p1 1.000
+dspark: pos 104 step 2 draft 70280 p1 0.161
+spec: keyed draft 2.993 ms, 2 drafts
+spec: token 71 pos 104 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 16.988 ms, accept 3.239 ms
+adapt: step pass 2 3 tokens 23.234 ms
+dspark: pos 107 step 0 draft 11 p1 0.930
+dspark: pos 107 step 1 draft 220 p1 0.999
+dspark: pos 107 step 2 draft 71295 p1 0.143
+spec: keyed draft 3.005 ms, 2 drafts
+spec: token 74 pos 107 drafted 2 accepted 0 emits 1 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.635 ms, accept 1.468 ms
+adapt: step pass 2 1 tokens 22.121 ms
+dspark: pos 108 step 0 draft 11 p1 0.973
+dspark: pos 108 step 1 draft 220 p1 0.998
+dspark: pos 108 step 2 draft 71295 p1 0.130
+spec: keyed draft 3.024 ms, 2 drafts
+spec: token 75 pos 108 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.588 ms, accept 5.369 ms
+adapt: step pass 2 3 tokens 25.994 ms
+dspark: pos 111 step 0 draft 11 p1 0.747
+dspark: pos 111 step 1 draft 220 p1 1.000
+dspark: pos 111 step 2 draft 71295 p1 0.170
+spec: keyed draft 3.645 ms, 2 drafts
+spec: token 78 pos 111 drafted 2 accepted 0 emits 1 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.731 ms, accept 1.174 ms
+adapt: step pass 2 1 tokens 22.558 ms
+dspark: pos 112 step 0 draft 11 p1 0.997
+dspark: pos 112 step 1 draft 220 p1 1.000
+dspark: pos 112 step 2 draft 71295 p1 0.170
+spec: keyed draft 3.031 ms, 2 drafts
+spec: token 79 pos 112 drafted 2 accepted 2 emits 3 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 18.047 ms, accept 3.351 ms
+adapt: step pass 2 3 tokens 24.443 ms
+dspark: pos 115 step 0 draft 71 p1 0.776
+dspark: pos 115 step 1 draft 11 p1 0.999
+dspark: pos 115 step 2 draft 220 p1 0.999
+dspark: pos 115 step 3 draft 71786 p1 0.234
+spec: keyed draft 3.042 ms, 3 drafts
+spec: token 82 pos 115 drafted 3 accepted 0 emits 1 drafts [71, 11, 220]
+spec: keyed verify 4 rows (logits) 19.254 ms, accept 1.143 ms
+adapt: step pass 3 1 tokens 23.448 ms
+dspark: pos 116 step 0 draft 371 p1 0.265
+spec: keyed draft 2.682 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.012 ms
+dspark: pos 117 step 0 draft 220 p1 0.325
+spec: keyed draft 2.861 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.170 ms
+dspark: pos 118 step 0 draft 220 p1 0.302
+spec: keyed draft 2.901 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.233 ms
+dspark: pos 119 step 0 draft 220 p1 0.664
+dspark: pos 119 step 1 draft 16 p1 0.200
+spec: keyed draft 2.878 ms, 1 drafts
+spec: token 86 pos 119 drafted 1 accepted 0 emits 1 drafts [220]
+spec: keyed verify 2 rows (logits) 14.723 ms, accept 1.326 ms
+adapt: step pass 1 1 tokens 18.940 ms
+dspark: pos 120 step 0 draft 220 p1 0.221
+spec: keyed draft 2.956 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.189 ms
+dspark: pos 121 step 0 draft 22 p1 0.112
+spec: keyed draft 2.863 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.050 ms
+dspark: pos 122 step 0 draft 13 p1 0.501
+dspark: pos 122 step 1 draft 16 p1 0.130
+spec: keyed draft 2.945 ms, 1 drafts
+spec: token 89 pos 122 drafted 1 accepted 1 emits 2 drafts [13]
+spec: keyed verify 2 rows (logits) 15.053 ms, accept 2.060 ms
+adapt: step pass 1 2 tokens 20.072 ms
+dspark: pos 124 step 0 draft 13 p1 0.572
+dspark: pos 124 step 1 draft 15 p1 0.370
+spec: keyed draft 3.018 ms, 1 drafts
+spec: token 91 pos 124 drafted 1 accepted 1 emits 2 drafts [13]
+spec: keyed verify 2 rows (logits) 15.088 ms, accept 2.056 ms
+adapt: step pass 1 2 tokens 20.172 ms
+dspark: pos 126 step 0 draft 13 p1 0.557
+dspark: pos 126 step 1 draft 16 p1 0.284
+spec: keyed draft 2.995 ms, 1 drafts
+spec: token 93 pos 126 drafted 1 accepted 0 emits 1 drafts [13]
+spec: keyed verify 2 rows (logits) 14.826 ms, accept 1.072 ms
+adapt: step pass 1 1 tokens 18.901 ms
+dspark: pos 127 step 0 draft 13 p1 0.379
+spec: keyed draft 2.725 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.991 ms
+dspark: pos 128 step 0 draft 18 p1 0.430
+spec: keyed draft 2.871 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.070 ms
+dspark: pos 129 step 0 draft 14 p1 0.917
+dspark: pos 129 step 1 draft 3074 p1 0.393
+spec: keyed draft 2.923 ms, 1 drafts
+spec: token 96 pos 129 drafted 1 accepted 0 emits 1 drafts [14]
+spec: keyed verify 2 rows (logits) 15.128 ms, accept 1.124 ms
+adapt: step pass 1 1 tokens 19.185 ms
+dspark: pos 130 step 0 draft 198 p1 0.315
+spec: keyed draft 2.711 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.958 ms
+dspark: pos 131 step 0 draft 13 p1 0.353
+spec: keyed draft 2.857 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.947 ms
+dspark: pos 132 step 0 draft 13 p1 0.379
+spec: keyed draft 2.859 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.958 ms
+dspark: pos 133 step 0 draft 31074 p1 0.575
+dspark: pos 133 step 1 draft 13 p1 0.933
+dspark: pos 133 step 2 draft 18 p1 0.497
+spec: keyed draft 2.929 ms, 2 drafts
+spec: token 100 pos 133 drafted 2 accepted 0 emits 1 drafts [31074, 13]
+spec: keyed verify 3 rows (logits) 16.637 ms, accept 1.155 ms
+adapt: step pass 2 1 tokens 20.730 ms
+dspark: pos 134 step 0 draft 198 p1 0.503
+dspark: pos 134 step 1 draft 31926 p1 0.319
+spec: keyed draft 2.985 ms, 1 drafts
+spec: token 101 pos 134 drafted 1 accepted 0 emits 1 drafts [198]
+spec: keyed verify 2 rows (logits) 15.045 ms, accept 1.163 ms
+adapt: step pass 1 1 tokens 19.201 ms
+dspark: pos 135 step 0 draft 31074 p1 0.629
+dspark: pos 135 step 1 draft 13 p1 0.182
+spec: keyed draft 2.987 ms, 1 drafts
+spec: token 102 pos 135 drafted 1 accepted 0 emits 1 drafts [31074]
+spec: keyed verify 2 rows (logits) 15.015 ms, accept 1.137 ms
+adapt: step pass 1 1 tokens 19.148 ms
+dspark: pos 136 step 0 draft 16 p1 0.311
+spec: keyed draft 2.704 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.817 ms
+dspark: pos 137 step 0 draft 11 p1 0.284
+spec: keyed draft 2.860 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.990 ms
+dspark: pos 138 step 0 draft 198 p1 0.408
+spec: keyed draft 2.858 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.954 ms
+dspark: pos 139 step 0 draft 220 p1 0.768
+dspark: pos 139 step 1 draft 16 p1 0.782
+dspark: pos 139 step 2 draft 13 p1 0.646
+spec: keyed draft 2.920 ms, 2 drafts
+spec: token 106 pos 139 drafted 2 accepted 2 emits 3 drafts [220, 16]
+spec: keyed verify 3 rows (logits) 16.878 ms, accept 3.305 ms
+adapt: step pass 2 3 tokens 23.114 ms
+dspark: pos 142 step 0 draft 11 p1 0.699
+dspark: pos 142 step 1 draft 220 p1 0.993
+dspark: pos 142 step 2 draft 16 p1 0.455
+spec: keyed draft 3.018 ms, 2 drafts
+spec: token 109 pos 142 drafted 2 accepted 0 emits 1 drafts [11, 220]
+spec: keyed verify 3 rows (logits) 17.146 ms, accept 1.122 ms
+adapt: step pass 2 1 tokens 21.294 ms
+dspark: pos 143 step 0 draft 17 p1 0.408
+spec: keyed draft 2.715 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.792 ms
+dspark: pos 144 step 0 draft 14 p1 0.213
+spec: keyed draft 2.849 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.912 ms
+dspark: pos 145 step 0 draft 38527 p1 0.897
+dspark: pos 145 step 1 draft 18 p1 0.857
+dspark: pos 145 step 2 draft 13 p1 0.970
+dspark: pos 145 step 3 draft 15 p1 0.370
+spec: keyed draft 2.953 ms, 3 drafts
+spec: token 112 pos 145 drafted 3 accepted 0 emits 1 drafts [38527, 18, 13]
+spec: keyed verify 4 rows (logits) 18.952 ms, accept 1.070 ms
+adapt: step pass 3 1 tokens 22.984 ms
+dspark: pos 146 step 0 draft 38527 p1 0.946
+dspark: pos 146 step 1 draft 13 p1 0.975
+dspark: pos 146 step 2 draft 15 p1 0.372
+spec: keyed draft 2.840 ms, 2 drafts
+spec: token 113 pos 146 drafted 2 accepted 1 emits 2 drafts [38527, 13]
+spec: keyed verify 3 rows (logits) 17.660 ms, accept 2.351 ms
+adapt: step pass 2 2 tokens 22.863 ms
+dspark: pos 148 step 0 draft 18 p1 1.000
+dspark: pos 148 step 1 draft 13 p1 1.000
+dspark: pos 148 step 2 draft 68436 p1 0.747
+dspark: pos 148 step 3 draft 13 p1 1.000
+dspark: pos 148 step 4 draft 16 p1 1.000
+spec: keyed draft 3.138 ms, 5 drafts
+spec: token 115 pos 148 drafted 5 accepted 2 emits 3 drafts [18, 13, 68436, 13, 16]
+spec: keyed verify 6 rows (logits) 23.692 ms, accept 4.158 ms
+adapt: step pass 5 3 tokens 31.001 ms
+dspark: pos 151 step 0 draft 13 p1 1.000
+dspark: pos 151 step 1 draft 16 p1 1.000
+spec: keyed draft 3.391 ms, 2 drafts
+spec: token 118 pos 151 drafted 2 accepted 2 emits 3 drafts [13, 16]
+spec: keyed verify 3 rows (logits) 17.619 ms, accept 3.898 ms
+adapt: step pass 2 3 tokens 24.920 ms
+dspark: pos 154 step 0 draft 1937 p1 0.998
+dspark: pos 154 step 1 draft 18 p1 0.999
+spec: keyed draft 3.258 ms, 2 drafts
+spec: token 121 pos 154 drafted 2 accepted 2 emits 3 drafts [1937, 18]
+spec: keyed verify 3 rows (logits) 16.777 ms, accept 3.636 ms
+adapt: step pass 2 3 tokens 23.682 ms
+dspark: pos 157 step 0 draft 56223 p1 0.480
+spec: keyed draft 2.831 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.177 ms
+dspark: pos 158 step 0 draft 18 p1 0.982
+dspark: pos 158 step 1 draft 13 p1 0.990
+spec: keyed draft 2.772 ms, 2 drafts
+spec: token 125 pos 158 drafted 2 accepted 1 emits 2 drafts [18, 13]
+spec: keyed verify 3 rows (logits) 17.018 ms, accept 2.277 ms
+adapt: step pass 2 2 tokens 22.075 ms
+dspark: pos 160 step 0 draft 13 p1 0.876
+spec: keyed draft 2.696 ms, 1 drafts
+spec: token 127 pos 160 drafted 1 accepted 1 emits 2 drafts [13]
+spec: keyed verify 2 rows (logits) 14.948 ms, accept 2.422 ms
+ids[short_a]: [220, 68079, 11, 220, 68084, 11, 220, 68063, 11, 220, 68080, 11, 220, 68107, 11, 220, 68251, 11, 220, 68205, 11, 220, 68209, 71, 11, 220, 68206, 11, 220, 68341, 11, 220, 68278, 11, 220, 68402, 71, 11, 220, 68337, 11, 220, 68872, 11, 220, 68554, 11, 220, 68907, 11, 220, 69148, 11, 220, 68529, 11, 220, 69910, 11, 220, 68366, 11, 220, 70518, 11, 220, 70506, 11, 220, 68189, 11, 220, 71399, 71, 11, 220, 71033, 71, 11, 220, 71619, 198, 1377, 1377, 1377, 38527, 12, 18, 13, 69747, 13, 16, 3074, 1937, 18, 38527, 56223, 42777, 13, 71, 11, 220, 68358, 155019, 11, 220, 16, 150264, 198, 1377, 1377, 1377, 38527, 12, 18, 13, 69747, 13, 16, 3074, 1937, 18, 38527, 1937, 18, 38527, 13, 71]
+decode[short_a]: 128 tokens, 1335 ms (95.14 tok/s)
+prefill[short_a]: 35 tokens, 74 ms
+spec[short_a]: verify passes=45 proposed=97 accepted=64 (acceptance 66.0%, 2.42 tokens per pass)
+dspark: pos 40 step 0 draft 149882 p1 0.809
+dspark: pos 40 step 1 draft 154458 p1 0.731
+dspark: pos 40 step 2 draft 149876 p1 0.869
+dspark: pos 40 step 3 draft 158842 p1 0.270
+spec: keyed draft 2.970 ms, 3 drafts
+adapt: token 2 Stop { k: 5, rate: 0.9075220990171586, hold: 16 }
+spec: token 2 pos 40 drafted 3 accepted 0 emits 1 drafts [149882, 154458, 149876]
+spec: keyed verify 4 rows (logits) 18.111 ms, accept 1.134 ms
+adapt: step pass 3 1 tokens 22.223 ms
+adapt: step plain 0 1 tokens 12.968 ms
+adapt: step plain 0 1 tokens 13.193 ms
+adapt: step plain 0 1 tokens 13.200 ms
+adapt: step plain 0 1 tokens 13.198 ms
+adapt: step plain 0 1 tokens 13.336 ms
+adapt: step plain 0 1 tokens 13.211 ms
+adapt: step plain 0 1 tokens 13.474 ms
+adapt: step plain 0 1 tokens 13.435 ms
+adapt: step plain 0 1 tokens 13.196 ms
+adapt: step plain 0 1 tokens 13.326 ms
+adapt: step plain 0 1 tokens 13.151 ms
+adapt: step plain 0 1 tokens 13.304 ms
+adapt: step plain 0 1 tokens 13.191 ms
+adapt: step plain 0 1 tokens 13.198 ms
+adapt: step plain 0 1 tokens 13.158 ms
+adapt: step plain 0 1 tokens 13.289 ms
+dspark: pos 57 step 0 draft 26 p1 0.449
+spec: keyed draft 3.351 ms, 0 drafts
+adapt: token 19 Hold { k: 5, rate: 0.8905513141825974, hold: 32 }
+adapt: step empty 0 1 tokens 16.758 ms
+adapt: step plain 0 1 tokens 13.178 ms
+adapt: step plain 0 1 tokens 13.236 ms
+adapt: step plain 0 1 tokens 13.184 ms
+adapt: step plain 0 1 tokens 13.428 ms
+adapt: step plain 0 1 tokens 13.259 ms
+adapt: step plain 0 1 tokens 13.220 ms
+adapt: step plain 0 1 tokens 13.049 ms
+adapt: step plain 0 1 tokens 13.013 ms
+adapt: step plain 0 1 tokens 13.003 ms
+adapt: step plain 0 1 tokens 13.019 ms
+adapt: step plain 0 1 tokens 13.286 ms
+adapt: step plain 0 1 tokens 13.345 ms
+adapt: step plain 0 1 tokens 13.261 ms
+adapt: step plain 0 1 tokens 14.611 ms
+adapt: step plain 0 1 tokens 13.500 ms
+adapt: step plain 0 1 tokens 13.163 ms
+adapt: step plain 0 1 tokens 13.160 ms
+adapt: step plain 0 1 tokens 13.172 ms
+adapt: step plain 0 1 tokens 13.190 ms
+adapt: step plain 0 1 tokens 13.456 ms
+adapt: step plain 0 1 tokens 14.671 ms
+adapt: step plain 0 1 tokens 13.319 ms
+adapt: step plain 0 1 tokens 13.100 ms
+adapt: step plain 0 1 tokens 13.090 ms
+adapt: step plain 0 1 tokens 13.091 ms
+adapt: step plain 0 1 tokens 13.039 ms
+adapt: step plain 0 1 tokens 12.960 ms
+adapt: step plain 0 1 tokens 13.337 ms
+adapt: step plain 0 1 tokens 13.386 ms
+adapt: step plain 0 1 tokens 13.345 ms
+adapt: step plain 0 1 tokens 13.218 ms
+adapt: step plain 0 1 tokens 13.189 ms
+dspark: pos 90 step 0 draft 150519 p1 0.498
+spec: keyed draft 2.979 ms, 0 drafts
+adapt: token 52 Hold { k: 5, rate: 0.8804441269947821, hold: 64 }
+adapt: step empty 0 1 tokens 16.290 ms
+adapt: step plain 0 1 tokens 15.301 ms
+adapt: step plain 0 1 tokens 13.209 ms
+adapt: step plain 0 1 tokens 13.167 ms
+adapt: step plain 0 1 tokens 13.178 ms
+adapt: step plain 0 1 tokens 13.259 ms
+adapt: step plain 0 1 tokens 13.341 ms
+adapt: step plain 0 1 tokens 13.238 ms
+adapt: step plain 0 1 tokens 13.138 ms
+adapt: step plain 0 1 tokens 13.157 ms
+adapt: step plain 0 1 tokens 13.261 ms
+adapt: step plain 0 1 tokens 13.343 ms
+adapt: step plain 0 1 tokens 13.204 ms
+adapt: step plain 0 1 tokens 13.218 ms
+adapt: step plain 0 1 tokens 13.322 ms
+adapt: step plain 0 1 tokens 13.269 ms
+adapt: step plain 0 1 tokens 13.177 ms
+adapt: step plain 0 1 tokens 13.147 ms
+adapt: step plain 0 1 tokens 13.327 ms
+adapt: step plain 0 1 tokens 13.122 ms
+adapt: step plain 0 1 tokens 13.300 ms
+adapt: step plain 0 1 tokens 13.173 ms
+adapt: step plain 0 1 tokens 13.216 ms
+adapt: step plain 0 1 tokens 13.394 ms
+adapt: step plain 0 1 tokens 13.347 ms
+adapt: step plain 0 1 tokens 13.362 ms
+adapt: step plain 0 1 tokens 13.483 ms
+adapt: step plain 0 1 tokens 13.349 ms
+adapt: step plain 0 1 tokens 13.431 ms
+adapt: step plain 0 1 tokens 13.295 ms
+adapt: step plain 0 1 tokens 13.446 ms
+adapt: step plain 0 1 tokens 13.380 ms
+adapt: step plain 0 1 tokens 13.281 ms
+adapt: step plain 0 1 tokens 13.320 ms
+adapt: step plain 0 1 tokens 13.333 ms
+adapt: step plain 0 1 tokens 13.302 ms
+adapt: step plain 0 1 tokens 13.210 ms
+adapt: step plain 0 1 tokens 13.442 ms
+adapt: step plain 0 1 tokens 13.177 ms
+adapt: step plain 0 1 tokens 13.201 ms
+adapt: step plain 0 1 tokens 13.370 ms
+adapt: step plain 0 1 tokens 13.281 ms
+adapt: step plain 0 1 tokens 13.208 ms
+adapt: step plain 0 1 tokens 13.187 ms
+adapt: step plain 0 1 tokens 13.155 ms
+adapt: step plain 0 1 tokens 13.060 ms
+adapt: step plain 0 1 tokens 13.164 ms
+adapt: step plain 0 1 tokens 13.102 ms
+adapt: step plain 0 1 tokens 13.010 ms
+adapt: step plain 0 1 tokens 12.933 ms
+adapt: step plain 0 1 tokens 13.168 ms
+adapt: step plain 0 1 tokens 13.125 ms
+adapt: step plain 0 1 tokens 13.244 ms
+adapt: step plain 0 1 tokens 13.206 ms
+adapt: step plain 0 1 tokens 13.250 ms
+adapt: step plain 0 1 tokens 13.302 ms
+adapt: step plain 0 1 tokens 13.229 ms
+adapt: step plain 0 1 tokens 13.253 ms
+adapt: step plain 0 1 tokens 13.238 ms
+adapt: step plain 0 1 tokens 13.256 ms
+adapt: step plain 0 1 tokens 13.187 ms
+adapt: step plain 0 1 tokens 13.170 ms
+adapt: step plain 0 1 tokens 13.169 ms
+adapt: step plain 0 1 tokens 13.202 ms
+adapt: step plain 0 1 tokens 13.181 ms
+dspark: pos 155 step 0 draft 279 p1 0.993
+dspark: pos 155 step 1 draft 149876 p1 0.418
+spec: keyed draft 3.052 ms, 1 drafts
+adapt: token 117 Hold { k: 5, rate: 0.9788222207113437, hold: 64 }
+spec: token 117 pos 155 drafted 1 accepted 1 emits 2 drafts [279]
+spec: keyed verify 2 rows (logits) 14.341 ms, accept 2.577 ms
+adapt: step pass 1 2 tokens 19.981 ms
+adapt: step plain 0 1 tokens 13.663 ms
+adapt: step plain 0 1 tokens 13.433 ms
+adapt: step plain 0 1 tokens 13.350 ms
+adapt: step plain 0 1 tokens 13.306 ms
+adapt: step plain 0 1 tokens 13.431 ms
+adapt: step plain 0 1 tokens 14.127 ms
+adapt: step plain 0 1 tokens 13.602 ms
+adapt: step plain 0 1 tokens 13.489 ms
+adapt: step plain 0 1 tokens 13.627 ms
+ids[short_b]: [152473, 149876, 169032, 82, 149887, 150029, 157135, 13, 149917, 169032, 82, 150030, 149935, 153715, 1662, 149918, 150570, 82, 149879, 174138, 26, 150051, 150030, 196505, 82, 11, 220, 46025, 82, 11, 149880, 161931, 149879, 152106, 11, 150154, 153393, 151760, 1407, 149920, 149876, 150244, 176182, 220, 64328, 150022, 155393, 279, 149881, 167776, 149880, 154322, 13, 68014, 371, 220, 47680, 43538, 182047, 149920, 150029, 150801, 73010, 11, 151007, 155026, 4723, 279, 149882, 152297, 174000, 279, 149876, 169032, 82, 23064, 220, 142920, 13, 151347, 162723, 302, 149887, 150159, 997, 149910, 149876, 150350, 149876, 220, 36150, 155685, 151553, 149876, 157269, 152373, 150075, 180720, 155801, 150053, 149876, 151483, 13, 68014, 2603, 150580, 149876, 151346, 158842, 86828, 157796, 149916, 149892, 38497, 151697, 196841, 279, 150079, 149876, 169032, 82, 23064, 220, 37736, 11, 149878, 150999, 220]
+decode[short_b]: 128 tokens, 1697 ms (74.82 tok/s)
+prefill[short_b]: 40 tokens, 78 ms
+spec[short_b]: verify passes=2 proposed=4 accepted=1 (acceptance 25.0%, 1.50 tokens per pass)
+dspark: pos 101 step 0 draft 150003 p1 0.977
+dspark: pos 101 step 1 draft 149934 p1 1.000
+dspark: pos 101 step 2 draft 196982 p1 0.901
+dspark: pos 101 step 3 draft 149934 p1 0.665
+dspark: pos 101 step 4 draft 13 p1 0.560
+spec: keyed draft 3.032 ms, 4 drafts
+spec: token 2 pos 101 drafted 4 accepted 3 emits 4 drafts [150003, 149934, 196982, 149934]
+spec: keyed verify 5 rows (logits) 22.049 ms, accept 5.059 ms
+adapt: step pass 4 4 tokens 30.158 ms
+dspark: pos 105 step 0 draft 17 p1 1.000
+dspark: pos 105 step 1 draft 25 p1 1.000
+dspark: pos 105 step 2 draft 198 p1 0.986
+spec: keyed draft 3.563 ms, 3 drafts
+spec: token 6 pos 105 drafted 3 accepted 3 emits 4 drafts [17, 25, 198]
+spec: keyed verify 4 rows (logits) 20.319 ms, accept 4.739 ms
+adapt: step pass 3 4 tokens 28.639 ms
+dspark: pos 109 step 0 draft 149862 p1 1.000
+dspark: pos 109 step 1 draft 150583 p1 1.000
+dspark: pos 109 step 2 draft 152486 p1 1.000
+spec: keyed draft 3.524 ms, 3 drafts
+spec: token 10 pos 109 drafted 3 accepted 3 emits 4 drafts [149862, 150583, 152486]
+spec: keyed verify 4 rows (logits) 20.291 ms, accept 4.769 ms
+adapt: step pass 3 4 tokens 28.601 ms
+dspark: pos 113 step 0 draft 149862 p1 1.000
+dspark: pos 113 step 1 draft 149887 p1 0.837
+dspark: pos 113 step 2 draft 149900 p1 1.000
+spec: keyed draft 3.739 ms, 3 drafts
+spec: token 14 pos 113 drafted 3 accepted 1 emits 2 drafts [149862, 149887, 149900]
+spec: keyed verify 4 rows (logits) 18.622 ms, accept 2.485 ms
+adapt: step pass 3 2 tokens 24.858 ms
+dspark: pos 115 step 0 draft 196977 p1 0.991
+dspark: pos 115 step 1 draft 150354 p1 0.621
+dspark: pos 115 step 2 draft 197034 p1 0.805
+spec: keyed draft 2.934 ms, 2 drafts
+spec: token 16 pos 115 drafted 2 accepted 1 emits 2 drafts [196977, 150354]
+spec: keyed verify 3 rows (logits) 16.939 ms, accept 2.305 ms
+adapt: step pass 2 2 tokens 22.198 ms
+dspark: pos 117 step 0 draft 17 p1 1.000
+dspark: pos 117 step 1 draft 198 p1 1.000
+dspark: pos 117 step 2 draft 150419 p1 0.321
+spec: keyed draft 3.004 ms, 2 drafts
+spec: token 18 pos 117 drafted 2 accepted 2 emits 3 drafts [17, 198]
+spec: keyed verify 3 rows (logits) 17.326 ms, accept 3.361 ms
+adapt: step pass 2 3 tokens 23.705 ms
+dspark: pos 120 step 0 draft 150419 p1 1.000
+dspark: pos 120 step 1 draft 149900 p1 1.000
+dspark: pos 120 step 2 draft 196982 p1 0.936
+spec: keyed draft 2.936 ms, 3 drafts
+spec: token 21 pos 120 drafted 3 accepted 2 emits 3 drafts [150419, 149900, 196982]
+spec: keyed verify 4 rows (logits) 18.861 ms, accept 3.340 ms
+adapt: step pass 3 3 tokens 25.149 ms
+dspark: pos 123 step 0 draft 149900 p1 0.451
+spec: keyed draft 2.948 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.231 ms
+dspark: pos 124 step 0 draft 197012 p1 0.990
+dspark: pos 124 step 1 draft 149934 p1 1.000
+dspark: pos 124 step 2 draft 77 p1 0.533
+spec: keyed draft 2.872 ms, 3 drafts
+spec: token 25 pos 124 drafted 3 accepted 2 emits 3 drafts [197012, 149934, 77]
+spec: keyed verify 4 rows (logits) 19.310 ms, accept 3.445 ms
+adapt: step pass 3 3 tokens 25.639 ms
+dspark: pos 127 step 0 draft 198 p1 1.000
+dspark: pos 127 step 1 draft 149860 p1 1.000
+dspark: pos 127 step 2 draft 149860 p1 0.690
+spec: keyed draft 2.929 ms, 3 drafts
+spec: token 28 pos 127 drafted 3 accepted 2 emits 3 drafts [198, 149860, 149860]
+spec: keyed verify 4 rows (logits) 20.194 ms, accept 3.237 ms
+adapt: step pass 3 3 tokens 26.371 ms
+dspark: pos 130 step 0 draft 150003 p1 0.999
+dspark: pos 130 step 1 draft 149934 p1 1.000
+dspark: pos 130 step 2 draft 150003 p1 0.374
+spec: keyed draft 2.938 ms, 2 drafts
+spec: token 31 pos 130 drafted 2 accepted 2 emits 3 drafts [150003, 149934]
+spec: keyed verify 3 rows (logits) 17.343 ms, accept 3.375 ms
+adapt: step pass 2 3 tokens 23.670 ms
+dspark: pos 133 step 0 draft 149900 p1 1.000
+dspark: pos 133 step 1 draft 197010 p1 1.000
+dspark: pos 133 step 2 draft 197010 p1 0.999
+spec: keyed draft 2.933 ms, 3 drafts
+spec: token 34 pos 133 drafted 3 accepted 2 emits 3 drafts [149900, 197010, 197010]
+spec: keyed verify 4 rows (logits) 19.510 ms, accept 3.257 ms
+adapt: step pass 3 3 tokens 25.715 ms
+dspark: pos 136 step 0 draft 15 p1 1.000
+dspark: pos 136 step 1 draft 25 p1 1.000
+dspark: pos 136 step 2 draft 198 p1 1.000
+spec: keyed draft 2.941 ms, 3 drafts
+spec: token 37 pos 136 drafted 3 accepted 3 emits 4 drafts [15, 25, 198]
+spec: keyed verify 4 rows (logits) 20.194 ms, accept 3.584 ms
+adapt: step pass 3 4 tokens 26.735 ms
+dspark: pos 140 step 0 draft 149862 p1 1.000
+dspark: pos 140 step 1 draft 150583 p1 1.000
+dspark: pos 140 step 2 draft 152486 p1 1.000
+spec: keyed draft 2.977 ms, 3 drafts
+spec: token 41 pos 140 drafted 3 accepted 3 emits 4 drafts [149862, 150583, 152486]
+spec: keyed verify 4 rows (logits) 20.039 ms, accept 3.439 ms
+adapt: step pass 3 4 tokens 26.469 ms
+dspark: pos 144 step 0 draft 149860 p1 1.000
+dspark: pos 144 step 1 draft 149862 p1 1.000
+dspark: pos 144 step 2 draft 149900 p1 1.000
+spec: keyed draft 2.953 ms, 3 drafts
+spec: token 45 pos 144 drafted 3 accepted 3 emits 4 drafts [149860, 149862, 149900]
+spec: keyed verify 4 rows (logits) 20.327 ms, accept 3.585 ms
+adapt: step pass 3 4 tokens 26.878 ms
+dspark: pos 148 step 0 draft 220 p1 1.000
+dspark: pos 148 step 1 draft 16 p1 1.000
+dspark: pos 148 step 2 draft 198 p1 1.000
+dspark: pos 148 step 3 draft 149862 p1 1.000
+dspark: pos 148 step 4 draft 150583 p1 1.000
+spec: keyed draft 3.131 ms, 5 drafts
+spec: token 49 pos 148 drafted 5 accepted 5 emits 6 drafts [220, 16, 198, 149862, 150583]
+spec: keyed verify 6 rows (logits) 24.796 ms, accept 6.481 ms
+adapt: step pass 5 6 tokens 34.424 ms
+dspark: pos 154 step 0 draft 68019 p1 0.875
+dspark: pos 154 step 1 draft 1719 p1 0.999
+dspark: pos 154 step 2 draft 151083 p1 0.891
+dspark: pos 154 step 3 draft 68019 p1 0.768
+dspark: pos 154 step 4 draft 1719 p1 0.985
+spec: keyed draft 3.689 ms, 5 drafts
+spec: token 55 pos 154 drafted 5 accepted 2 emits 3 drafts [68019, 1719, 151083, 68019, 1719]
+spec: keyed verify 6 rows (logits) 24.808 ms, accept 3.280 ms
+adapt: step pass 5 3 tokens 31.790 ms
+dspark: pos 157 step 0 draft 96529 p1 0.362
+spec: keyed draft 2.909 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.019 ms
+dspark: pos 158 step 0 draft 62 p1 0.983
+dspark: pos 158 step 1 draft 70633 p1 0.314
+spec: keyed draft 2.835 ms, 1 drafts
+spec: token 59 pos 158 drafted 1 accepted 0 emits 1 drafts [62]
+spec: keyed verify 2 rows (logits) 14.809 ms, accept 1.155 ms
+adapt: step pass 1 1 tokens 18.812 ms
+dspark: pos 159 step 0 draft 64 p1 1.000
+dspark: pos 159 step 1 draft 11 p1 0.999
+dspark: pos 159 step 2 draft 150167 p1 1.000
+spec: keyed draft 2.968 ms, 3 drafts
+spec: token 60 pos 159 drafted 3 accepted 1 emits 2 drafts [64, 11, 150167]
+spec: keyed verify 4 rows (logits) 19.021 ms, accept 2.244 ms
+adapt: step pass 3 2 tokens 24.243 ms
+dspark: pos 161 step 0 draft 150167 p1 1.000
+dspark: pos 161 step 1 draft 11 p1 1.000
+dspark: pos 161 step 2 draft 149963 p1 1.000
+dspark: pos 161 step 3 draft 150167 p1 0.730
+dspark: pos 161 step 4 draft 150167 p1 0.447
+spec: keyed draft 3.085 ms, 4 drafts
+spec: token 62 pos 161 drafted 4 accepted 3 emits 4 drafts [150167, 11, 149963, 150167]
+spec: keyed verify 5 rows (logits) 22.451 ms, accept 4.490 ms
+adapt: step pass 4 4 tokens 30.041 ms
+dspark: pos 165 step 0 draft 150167 p1 1.000
+dspark: pos 165 step 1 draft 150167 p1 0.179
+spec: keyed draft 3.524 ms, 1 drafts
+spec: token 66 pos 165 drafted 1 accepted 1 emits 2 drafts [150167]
+spec: keyed verify 2 rows (logits) 15.544 ms, accept 2.210 ms
+adapt: step pass 1 2 tokens 21.290 ms
+dspark: pos 167 step 0 draft 197005 p1 1.000
+dspark: pos 167 step 1 draft 150167 p1 1.000
+dspark: pos 167 step 2 draft 58 p1 0.996
+spec: keyed draft 2.959 ms, 3 drafts
+spec: token 68 pos 167 drafted 3 accepted 2 emits 3 drafts [197005, 150167, 58]
+spec: keyed verify 4 rows (logits) 19.927 ms, accept 3.389 ms
+adapt: step pass 3 3 tokens 26.288 ms
+dspark: pos 170 step 0 draft 198 p1 1.000
+dspark: pos 170 step 1 draft 172706 p1 0.497
+spec: keyed draft 2.990 ms, 1 drafts
+spec: token 71 pos 170 drafted 1 accepted 1 emits 2 drafts [198]
+spec: keyed verify 2 rows (logits) 15.612 ms, accept 2.235 ms
+adapt: step pass 1 2 tokens 20.847 ms
+dspark: pos 172 step 0 draft 172706 p1 1.000
+dspark: pos 172 step 1 draft 72358 p1 0.999
+dspark: pos 172 step 2 draft 150896 p1 0.661
+spec: keyed draft 2.942 ms, 3 drafts
+spec: token 73 pos 172 drafted 3 accepted 1 emits 2 drafts [172706, 72358, 150896]
+spec: keyed verify 4 rows (logits) 19.866 ms, accept 2.326 ms
+adapt: step pass 3 2 tokens 25.146 ms
+dspark: pos 174 step 0 draft 149876 p1 0.584
+dspark: pos 174 step 1 draft 162692 p1 0.905
+dspark: pos 174 step 2 draft 150001 p1 0.207
+spec: keyed draft 2.948 ms, 2 drafts
+spec: token 75 pos 174 drafted 2 accepted 2 emits 3 drafts [149876, 162692]
+spec: keyed verify 3 rows (logits) 16.666 ms, accept 3.477 ms
+adapt: step pass 2 3 tokens 23.102 ms
+dspark: pos 177 step 0 draft 178061 p1 0.751
+dspark: pos 177 step 1 draft 149879 p1 1.000
+dspark: pos 177 step 2 draft 150103 p1 0.968
+spec: keyed draft 2.919 ms, 3 drafts
+spec: token 78 pos 177 drafted 3 accepted 2 emits 3 drafts [178061, 149879, 150103]
+spec: keyed verify 4 rows (logits) 18.515 ms, accept 3.425 ms
+adapt: step pass 3 3 tokens 24.871 ms
+dspark: pos 180 step 0 draft 149880 p1 1.000
+dspark: pos 180 step 1 draft 149963 p1 1.000
+dspark: pos 180 step 2 draft 13 p1 0.733
+spec: keyed draft 2.934 ms, 3 drafts
+spec: token 81 pos 180 drafted 3 accepted 3 emits 4 drafts [149880, 149963, 13]
+spec: keyed verify 4 rows (logits) 19.541 ms, accept 4.662 ms
+adapt: step pass 3 4 tokens 27.150 ms
+dspark: pos 184 step 0 draft 198 p1 1.000
+dspark: pos 184 step 1 draft 149862 p1 1.000
+dspark: pos 184 step 2 draft 150419 p1 0.975
+spec: keyed draft 3.655 ms, 3 drafts
+spec: token 85 pos 184 drafted 3 accepted 1 emits 2 drafts [198, 149862, 150419]
+spec: keyed verify 4 rows (logits) 19.914 ms, accept 2.204 ms
+adapt: step pass 3 2 tokens 25.783 ms
+dspark: pos 186 step 0 draft 149862 p1 0.999
+dspark: pos 186 step 1 draft 150419 p1 0.862
+dspark: pos 186 step 2 draft 149878 p1 0.995
+spec: keyed draft 2.916 ms, 3 drafts
+spec: token 87 pos 186 drafted 3 accepted 2 emits 3 drafts [149862, 150419, 149878]
+spec: keyed verify 4 rows (logits) 19.048 ms, accept 3.544 ms
+adapt: step pass 3 3 tokens 25.521 ms
+dspark: pos 189 step 0 draft 197011 p1 0.732
+dspark: pos 189 step 1 draft 149935 p1 0.585
+spec: keyed draft 2.927 ms, 1 drafts
+spec: token 90 pos 189 drafted 1 accepted 0 emits 1 drafts [197011]
+spec: keyed verify 2 rows (logits) 15.147 ms, accept 1.147 ms
+adapt: step pass 1 1 tokens 19.232 ms
+dspark: pos 190 step 0 draft 198 p1 1.000
+dspark: pos 190 step 1 draft 149861 p1 1.000
+dspark: pos 190 step 2 draft 149861 p1 1.000
+dspark: pos 190 step 3 draft 149861 p1 1.000
+dspark: pos 190 step 4 draft 196977 p1 0.597
+spec: keyed draft 3.127 ms, 5 drafts
+spec: token 91 pos 190 drafted 5 accepted 2 emits 3 drafts [198, 149861, 149861, 149861, 196977]
+spec: keyed verify 6 rows (logits) 23.946 ms, accept 3.500 ms
+adapt: step pass 5 3 tokens 30.585 ms
+dspark: pos 193 step 0 draft 149878 p1 1.000
+dspark: pos 193 step 1 draft 149963 p1 0.948
+dspark: pos 193 step 2 draft 11 p1 1.000
+spec: keyed draft 2.925 ms, 3 drafts
+spec: token 94 pos 193 drafted 3 accepted 1 emits 2 drafts [149878, 149963, 11]
+spec: keyed verify 4 rows (logits) 19.146 ms, accept 2.253 ms
+adapt: step pass 3 2 tokens 24.338 ms
+dspark: pos 195 step 0 draft 149963 p1 1.000
+dspark: pos 195 step 1 draft 196977 p1 1.000
+dspark: pos 195 step 2 draft 149963 p1 1.000
+spec: keyed draft 2.989 ms, 3 drafts
+spec: token 96 pos 195 drafted 3 accepted 3 emits 4 drafts [149963, 196977, 149963]
+spec: keyed verify 4 rows (logits) 18.719 ms, accept 4.385 ms
+adapt: step pass 3 4 tokens 26.106 ms
+dspark: pos 199 step 0 draft 149878 p1 1.000
+dspark: pos 199 step 1 draft 155741 p1 0.429
+spec: keyed draft 3.525 ms, 1 drafts
+spec: token 100 pos 199 drafted 1 accepted 1 emits 2 drafts [149878]
+spec: keyed verify 2 rows (logits) 15.167 ms, accept 2.233 ms
+adapt: step pass 1 2 tokens 20.935 ms
+dspark: pos 201 step 0 draft 149963 p1 1.000
+dspark: pos 201 step 1 draft 198 p1 1.000
+dspark: pos 201 step 2 draft 149860 p1 1.000
+spec: keyed draft 2.926 ms, 3 drafts
+spec: token 102 pos 201 drafted 3 accepted 3 emits 4 drafts [149963, 198, 149860]
+spec: keyed verify 4 rows (logits) 19.538 ms, accept 4.158 ms
+adapt: step pass 3 4 tokens 26.635 ms
+dspark: pos 205 step 0 draft 150583 p1 0.999
+dspark: pos 205 step 1 draft 149878 p1 0.948
+dspark: pos 205 step 2 draft 68019 p1 0.941
+spec: keyed draft 3.486 ms, 3 drafts
+spec: token 106 pos 205 drafted 3 accepted 3 emits 4 drafts [150583, 149878, 68019]
+spec: keyed verify 4 rows (logits) 19.813 ms, accept 3.900 ms
+adapt: step pass 3 4 tokens 27.213 ms
+dspark: pos 209 step 0 draft 150520 p1 0.275
+spec: keyed draft 3.375 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.513 ms
+dspark: pos 210 step 0 draft 54406 p1 0.389
+spec: keyed draft 2.800 ms, 0 drafts
+adapt: step empty 0 1 tokens 15.903 ms
+dspark: pos 211 step 0 draft 31257 p1 0.611
+dspark: pos 211 step 1 draft 7 p1 1.000
+dspark: pos 211 step 2 draft 64 p1 0.999
+dspark: pos 211 step 3 draft 11 p1 1.000
+dspark: pos 211 step 4 draft 150167 p1 0.998
+spec: keyed draft 3.063 ms, 5 drafts
+spec: token 112 pos 211 drafted 5 accepted 2 emits 3 drafts [31257, 7, 64, 11, 150167]
+spec: keyed verify 6 rows (logits) 23.818 ms, accept 3.368 ms
+adapt: step pass 5 3 tokens 30.262 ms
+dspark: pos 214 step 0 draft 25 p1 1.000
+dspark: pos 214 step 1 draft 150366 p1 0.950
+dspark: pos 214 step 2 draft 587 p1 0.516
+spec: keyed draft 2.949 ms, 2 drafts
+spec: token 115 pos 214 drafted 2 accepted 2 emits 3 drafts [25, 150366]
+spec: keyed verify 3 rows (logits) 17.384 ms, accept 4.066 ms
+adapt: step pass 2 3 tokens 24.411 ms
+dspark: pos 217 step 0 draft 197005 p1 1.000
+dspark: pos 217 step 1 draft 152268 p1 1.000
+dspark: pos 217 step 2 draft 3053 p1 0.314
+spec: keyed draft 3.733 ms, 2 drafts
+spec: token 118 pos 217 drafted 2 accepted 2 emits 3 drafts [197005, 152268]
+spec: keyed verify 3 rows (logits) 17.211 ms, accept 3.411 ms
+adapt: step pass 2 3 tokens 24.368 ms
+dspark: pos 220 step 0 draft 198 p1 1.000
+dspark: pos 220 step 1 draft 70646 p1 0.568
+dspark: pos 220 step 2 draft 198 p1 0.776
+spec: keyed draft 2.931 ms, 2 drafts
+spec: token 121 pos 220 drafted 2 accepted 1 emits 2 drafts [198, 70646]
+spec: keyed verify 3 rows (logits) 18.199 ms, accept 2.118 ms
+adapt: step pass 2 2 tokens 23.260 ms
+dspark: pos 222 step 0 draft 172706 p1 1.000
+dspark: pos 222 step 1 draft 72358 p1 1.000
+dspark: pos 222 step 2 draft 151150 p1 0.509
+spec: keyed draft 2.921 ms, 3 drafts
+spec: token 123 pos 222 drafted 3 accepted 2 emits 3 drafts [172706, 72358, 151150]
+spec: keyed verify 4 rows (logits) 19.539 ms, accept 3.853 ms
+adapt: step pass 3 3 tokens 26.327 ms
+dspark: pos 225 step 0 draft 150003 p1 1.000
+dspark: pos 225 step 1 draft 149943 p1 0.797
+spec: keyed draft 2.893 ms, 2 drafts
+spec: token 126 pos 225 drafted 2 accepted 2 emits 3 drafts [150003, 149943]
+spec: keyed verify 3 rows (logits) 17.078 ms, accept 3.632 ms
+ids[short_c]: [149862, 150003, 149934, 196982, 220, 17, 25, 198, 149860, 149862, 150583, 152486, 198, 149862, 149900, 196977, 220, 17, 198, 149862, 150419, 149900, 196987, 149900, 197012, 149934, 25, 198, 149860, 149862, 150003, 149934, 196996, 149900, 197010, 220, 15, 25, 198, 149861, 149862, 150583, 152486, 198, 149860, 149862, 149900, 197021, 220, 16, 198, 149862, 150583, 151663, 68019, 1719, 220, 39352, 7, 64, 25, 150167, 11, 149963, 25, 150167, 8, 197005, 150167, 25, 198, 149862, 172706, 97600, 149876, 162692, 150990, 178061, 149879, 149878, 149880, 149963, 13, 70646, 198, 149860, 149862, 150419, 149963, 25, 198, 149861, 149862, 149878, 11, 149963, 196977, 149963, 11, 149878, 196996, 149963, 198, 149860, 149862, 150583, 149878, 68019, 1719, 220, 54406, 31257, 7, 82, 25, 150366, 8, 197005, 152268, 25, 198, 149862, 172706, 72358, 151663, 150003, 149943, 149884]
+decode[short_c]: 128 tokens, 1116 ms (113.79 tok/s)
+prefill[short_c]: 101 tokens, 158 ms
+spec[short_c]: verify passes=41 proposed=115 accepted=82 (acceptance 71.3%, 3.00 tokens per pass)
+dspark: pos 1021 step 0 draft 167608 p1 1.000
+dspark: pos 1021 step 1 draft 13 p1 1.000
+dspark: pos 1021 step 2 draft 200010 p1 0.624
+dspark: pos 1021 step 3 draft 200001 p1 1.000
+dspark: pos 1021 step 4 draft 200008 p1 1.000
+spec: keyed draft 3.402 ms, 5 drafts
+spec: token 2 pos 1021 drafted 5 accepted 5 emits 6 drafts [167608, 13, 200010, 200001, 200008]
+spec: keyed verify 6 rows (logits) 26.094 ms, accept 6.997 ms
+adapt: step pass 5 6 tokens 36.511 ms
+dspark: pos 1027 step 0 draft 150409 p1 1.000
+dspark: pos 1027 step 1 draft 171960 p1 0.689
+dspark: pos 1027 step 2 draft 161646 p1 0.835
+dspark: pos 1027 step 3 draft 150396 p1 0.964
+dspark: pos 1027 step 4 draft 167182 p1 0.957
+spec: keyed draft 4.390 ms, 5 drafts
+spec: token 8 pos 1027 drafted 5 accepted 2 emits 3 drafts [150409, 171960, 161646, 150396, 167182]
+spec: keyed verify 6 rows (logits) 25.885 ms, accept 3.728 ms
+adapt: step pass 5 3 tokens 34.020 ms
+dspark: pos 1030 step 0 draft 167182 p1 0.992
+dspark: pos 1030 step 1 draft 13 p1 0.883
+dspark: pos 1030 step 2 draft 170289 p1 1.000
+dspark: pos 1030 step 3 draft 150893 p1 0.676
+dspark: pos 1030 step 4 draft 150396 p1 0.512
+spec: keyed draft 3.771 ms, 4 drafts
+spec: token 11 pos 1030 drafted 4 accepted 1 emits 2 drafts [167182, 13, 170289, 150893]
+spec: keyed verify 5 rows (logits) 23.488 ms, accept 2.196 ms
+adapt: step pass 4 2 tokens 29.476 ms
+dspark: pos 1032 step 0 draft 151098 p1 1.000
+dspark: pos 1032 step 1 draft 149878 p1 0.995
+dspark: pos 1032 step 2 draft 150046 p1 0.999
+dspark: pos 1032 step 3 draft 151170 p1 1.000
+dspark: pos 1032 step 4 draft 11 p1 0.782
+spec: keyed draft 3.756 ms, 5 drafts
+spec: token 13 pos 1032 drafted 5 accepted 4 emits 5 drafts [151098, 149878, 150046, 151170, 11]
+spec: keyed verify 6 rows (logits) 25.952 ms, accept 5.349 ms
+adapt: step pass 5 5 tokens 35.076 ms
+dspark: pos 1037 step 0 draft 150056 p1 0.299
+spec: keyed draft 4.335 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.791 ms
+dspark: pos 1038 step 0 draft 149881 p1 0.247
+spec: keyed draft 3.474 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.314 ms
+dspark: pos 1039 step 0 draft 150056 p1 0.387
+spec: keyed draft 3.743 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.668 ms
+dspark: pos 1040 step 0 draft 149878 p1 0.374
+spec: keyed draft 3.525 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.541 ms
+dspark: pos 1041 step 0 draft 150317 p1 0.481
+spec: keyed draft 3.746 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.215 ms
+dspark: pos 1042 step 0 draft 12 p1 1.000
+dspark: pos 1042 step 1 draft 909 p1 0.570
+dspark: pos 1042 step 2 draft 150377 p1 0.397
+spec: keyed draft 3.616 ms, 2 drafts
+spec: token 23 pos 1042 drafted 2 accepted 1 emits 2 drafts [12, 909]
+spec: keyed verify 3 rows (logits) 17.794 ms, accept 2.775 ms
+adapt: step pass 2 2 tokens 24.198 ms
+dspark: pos 1044 step 0 draft 150377 p1 0.269
+spec: keyed draft 3.610 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.184 ms
+dspark: pos 1045 step 0 draft 149899 p1 0.267
+spec: keyed draft 3.537 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.088 ms
+dspark: pos 1046 step 0 draft 150386 p1 0.465
+spec: keyed draft 3.520 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.125 ms
+dspark: pos 1047 step 0 draft 150893 p1 0.803
+dspark: pos 1047 step 1 draft 171960 p1 0.390
+spec: keyed draft 3.562 ms, 1 drafts
+spec: token 28 pos 1047 drafted 1 accepted 0 emits 1 drafts [150893]
+spec: keyed verify 2 rows (logits) 15.218 ms, accept 1.335 ms
+adapt: step pass 1 1 tokens 20.127 ms
+dspark: pos 1048 step 0 draft 151501 p1 0.215
+spec: keyed draft 3.635 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.233 ms
+dspark: pos 1049 step 0 draft 149884 p1 0.935
+dspark: pos 1049 step 1 draft 150239 p1 0.799
+dspark: pos 1049 step 2 draft 150396 p1 0.983
+dspark: pos 1049 step 3 draft 167182 p1 0.951
+dspark: pos 1049 step 4 draft 13 p1 0.999
+spec: keyed draft 3.678 ms, 5 drafts
+spec: token 30 pos 1049 drafted 5 accepted 1 emits 2 drafts [149884, 150239, 150396, 167182, 13]
+spec: keyed verify 6 rows (logits) 25.375 ms, accept 2.379 ms
+adapt: step pass 5 2 tokens 31.446 ms
+dspark: pos 1051 step 0 draft 13 p1 0.997
+dspark: pos 1051 step 1 draft 170289 p1 0.975
+dspark: pos 1051 step 2 draft 150893 p1 0.817
+dspark: pos 1051 step 3 draft 149911 p1 0.809
+spec: keyed draft 3.642 ms, 4 drafts
+spec: token 32 pos 1051 drafted 4 accepted 3 emits 4 drafts [13, 170289, 150893, 149911]
+spec: keyed verify 5 rows (logits) 23.853 ms, accept 4.250 ms
+adapt: step pass 4 4 tokens 31.761 ms
+dspark: pos 1055 step 0 draft 150230 p1 1.000
+dspark: pos 1055 step 1 draft 150103 p1 0.999
+dspark: pos 1055 step 2 draft 167608 p1 0.999
+spec: keyed draft 4.110 ms, 3 drafts
+spec: token 36 pos 1055 drafted 3 accepted 3 emits 4 drafts [150230, 150103, 167608]
+spec: keyed verify 4 rows (logits) 19.728 ms, accept 4.655 ms
+adapt: step pass 3 4 tokens 28.507 ms
+dspark: pos 1059 step 0 draft 149911 p1 0.992
+dspark: pos 1059 step 1 draft 4123 p1 1.000
+dspark: pos 1059 step 2 draft 13 p1 0.787
+spec: keyed draft 4.073 ms, 3 drafts
+spec: token 40 pos 1059 drafted 3 accepted 3 emits 4 drafts [149911, 4123, 13]
+spec: keyed verify 4 rows (logits) 20.413 ms, accept 4.424 ms
+adapt: step pass 3 4 tokens 28.925 ms
+dspark: pos 1063 step 0 draft 150396 p1 0.846
+dspark: pos 1063 step 1 draft 167182 p1 0.985
+dspark: pos 1063 step 2 draft 13 p1 0.997
+spec: keyed draft 4.317 ms, 3 drafts
+spec: token 44 pos 1063 drafted 3 accepted 2 emits 3 drafts [150396, 167182, 13]
+spec: keyed verify 4 rows (logits) 20.326 ms, accept 3.336 ms
+adapt: step pass 3 3 tokens 27.993 ms
+dspark: pos 1066 step 0 draft 386 p1 1.000
+dspark: pos 1066 step 1 draft 13 p1 0.540
+dspark: pos 1066 step 2 draft 174520 p1 0.929
+spec: keyed draft 3.583 ms, 3 drafts
+spec: token 47 pos 1066 drafted 3 accepted 3 emits 4 drafts [386, 13, 174520]
+spec: keyed verify 4 rows (logits) 19.810 ms, accept 4.881 ms
+adapt: step pass 3 4 tokens 28.286 ms
+dspark: pos 1070 step 0 draft 151469 p1 0.747
+dspark: pos 1070 step 1 draft 13 p1 0.964
+dspark: pos 1070 step 2 draft 150409 p1 0.223
+spec: keyed draft 4.041 ms, 2 drafts
+spec: token 51 pos 1070 drafted 2 accepted 0 emits 1 drafts [151469, 13]
+spec: keyed verify 3 rows (logits) 17.728 ms, accept 1.175 ms
+adapt: step pass 2 1 tokens 22.956 ms
+dspark: pos 1071 step 0 draft 149899 p1 0.442
+spec: keyed draft 3.530 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.432 ms
+dspark: pos 1072 step 0 draft 170289 p1 0.263
+spec: keyed draft 3.817 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.408 ms
+dspark: pos 1073 step 0 draft 149951 p1 0.991
+dspark: pos 1073 step 1 draft 150893 p1 0.418
+spec: keyed draft 3.520 ms, 1 drafts
+spec: token 54 pos 1073 drafted 1 accepted 1 emits 2 drafts [149951]
+spec: keyed verify 2 rows (logits) 15.163 ms, accept 2.341 ms
+adapt: step pass 1 2 tokens 21.040 ms
+dspark: pos 1075 step 0 draft 150396 p1 0.707
+dspark: pos 1075 step 1 draft 167182 p1 0.993
+dspark: pos 1075 step 2 draft 13 p1 0.994
+spec: keyed draft 3.606 ms, 3 drafts
+spec: token 56 pos 1075 drafted 3 accepted 0 emits 1 drafts [150396, 167182, 13]
+spec: keyed verify 4 rows (logits) 20.476 ms, accept 1.153 ms
+adapt: step pass 3 1 tokens 25.247 ms
+dspark: pos 1076 step 0 draft 11 p1 0.958
+dspark: pos 1076 step 1 draft 155595 p1 0.806
+dspark: pos 1076 step 2 draft 155595 p1 0.763
+spec: keyed draft 3.643 ms, 3 drafts
+spec: token 57 pos 1076 drafted 3 accepted 1 emits 2 drafts [11, 155595, 155595]
+spec: keyed verify 4 rows (logits) 19.565 ms, accept 2.326 ms
+adapt: step pass 3 2 tokens 25.548 ms
+dspark: pos 1078 step 0 draft 36613 p1 0.883
+dspark: pos 1078 step 1 draft 11 p1 0.498
+spec: keyed draft 3.559 ms, 1 drafts
+spec: token 59 pos 1078 drafted 1 accepted 1 emits 2 drafts [36613]
+spec: keyed verify 2 rows (logits) 15.276 ms, accept 2.293 ms
+adapt: step pass 1 2 tokens 21.140 ms
+dspark: pos 1080 step 0 draft 150258 p1 0.803
+dspark: pos 1080 step 1 draft 13 p1 0.985
+dspark: pos 1080 step 2 draft 358 p1 0.327
+spec: keyed draft 3.595 ms, 2 drafts
+spec: token 61 pos 1080 drafted 2 accepted 0 emits 1 drafts [150258, 13]
+spec: keyed verify 3 rows (logits) 18.416 ms, accept 1.548 ms
+adapt: step pass 2 1 tokens 23.570 ms
+dspark: pos 1081 step 0 draft 14 p1 0.531
+dspark: pos 1081 step 1 draft 68391 p1 0.439
+spec: keyed draft 3.546 ms, 1 drafts
+spec: token 62 pos 1081 drafted 1 accepted 0 emits 1 drafts [14]
+spec: keyed verify 2 rows (logits) 15.237 ms, accept 1.203 ms
+adapt: step pass 1 1 tokens 19.999 ms
+dspark: pos 1082 step 0 draft 13 p1 0.523
+dspark: pos 1082 step 1 draft 181801 p1 0.988
+dspark: pos 1082 step 2 draft 13 p1 0.905
+spec: keyed draft 3.633 ms, 2 drafts
+spec: token 63 pos 1082 drafted 2 accepted 0 emits 1 drafts [13, 181801]
+spec: keyed verify 3 rows (logits) 18.670 ms, accept 1.202 ms
+adapt: step pass 2 1 tokens 23.515 ms
+dspark: pos 1083 step 0 draft 73942 p1 0.657
+dspark: pos 1083 step 1 draft 13 p1 1.000
+dspark: pos 1083 step 2 draft 170289 p1 0.617
+spec: keyed draft 3.656 ms, 2 drafts
+spec: token 64 pos 1083 drafted 2 accepted 0 emits 1 drafts [73942, 13]
+spec: keyed verify 3 rows (logits) 18.718 ms, accept 1.251 ms
+adapt: step pass 2 1 tokens 23.636 ms
+dspark: pos 1084 step 0 draft 13 p1 0.983
+dspark: pos 1084 step 1 draft 170289 p1 0.733
+dspark: pos 1084 step 2 draft 150400 p1 0.477
+spec: keyed draft 3.573 ms, 2 drafts
+spec: token 65 pos 1084 drafted 2 accepted 1 emits 2 drafts [13, 170289]
+spec: keyed verify 3 rows (logits) 18.790 ms, accept 2.317 ms
+adapt: step pass 2 2 tokens 24.690 ms
+dspark: pos 1086 step 0 draft 149911 p1 0.663
+dspark: pos 1086 step 1 draft 4123 p1 1.000
+dspark: pos 1086 step 2 draft 13 p1 0.964
+spec: keyed draft 3.575 ms, 3 drafts
+spec: token 67 pos 1086 drafted 3 accepted 0 emits 1 drafts [149911, 4123, 13]
+spec: keyed verify 4 rows (logits) 20.128 ms, accept 1.175 ms
+adapt: step pass 3 1 tokens 24.886 ms
+dspark: pos 1087 step 0 draft 150103 p1 0.931
+dspark: pos 1087 step 1 draft 167608 p1 0.999
+dspark: pos 1087 step 2 draft 13 p1 0.997
+spec: keyed draft 3.617 ms, 3 drafts
+spec: token 68 pos 1087 drafted 3 accepted 3 emits 4 drafts [150103, 167608, 13]
+spec: keyed verify 4 rows (logits) 20.444 ms, accept 4.660 ms
+adapt: step pass 3 4 tokens 28.737 ms
+dspark: pos 1091 step 0 draft 200001 p1 1.000
+dspark: pos 1091 step 1 draft 200004 p1 1.000
+dspark: pos 1091 step 2 draft 1735 p1 0.915
+spec: keyed draft 4.176 ms, 3 drafts
+spec: token 72 pos 1091 drafted 3 accepted 2 emits 3 drafts [200001, 200004, 1735]
+spec: keyed verify 4 rows (logits) 19.862 ms, accept 3.552 ms
+adapt: step pass 3 3 tokens 27.605 ms
+dspark: pos 1094 step 0 draft 149881 p1 0.987
+dspark: pos 1094 step 1 draft 149878 p1 0.977
+dspark: pos 1094 step 2 draft 150046 p1 0.976
+spec: keyed draft 3.600 ms, 3 drafts
+spec: token 75 pos 1094 drafted 3 accepted 0 emits 1 drafts [149881, 149878, 150046]
+spec: keyed verify 4 rows (logits) 19.191 ms, accept 1.308 ms
+adapt: step pass 3 1 tokens 24.109 ms
+dspark: pos 1095 step 0 draft 150739 p1 0.538
+dspark: pos 1095 step 1 draft 150076 p1 0.995
+dspark: pos 1095 step 2 draft 23064 p1 0.419
+spec: keyed draft 3.537 ms, 2 drafts
+spec: token 76 pos 1095 drafted 2 accepted 0 emits 1 drafts [150739, 150076]
+spec: keyed verify 3 rows (logits) 17.230 ms, accept 1.406 ms
+adapt: step pass 2 1 tokens 22.183 ms
+dspark: pos 1096 step 0 draft 150076 p1 0.777
+dspark: pos 1096 step 1 draft 149944 p1 0.997
+dspark: pos 1096 step 2 draft 150580 p1 0.473
+spec: keyed draft 3.584 ms, 2 drafts
+spec: token 77 pos 1096 drafted 2 accepted 0 emits 1 drafts [150076, 149944]
+spec: keyed verify 3 rows (logits) 17.455 ms, accept 1.168 ms
+adapt: step pass 2 1 tokens 22.220 ms
+dspark: pos 1097 step 0 draft 150580 p1 0.520
+dspark: pos 1097 step 1 draft 11 p1 0.728
+spec: keyed draft 3.651 ms, 1 drafts
+spec: token 78 pos 1097 drafted 1 accepted 1 emits 2 drafts [150580]
+spec: keyed verify 2 rows (logits) 15.250 ms, accept 2.427 ms
+adapt: step pass 1 2 tokens 21.341 ms
+dspark: pos 1099 step 0 draft 150054 p1 0.551
+dspark: pos 1099 step 1 draft 149878 p1 0.921
+dspark: pos 1099 step 2 draft 155595 p1 0.508
+spec: keyed draft 3.606 ms, 2 drafts
+spec: token 80 pos 1099 drafted 2 accepted 0 emits 1 drafts [150054, 149878]
+spec: keyed verify 3 rows (logits) 18.167 ms, accept 1.164 ms
+adapt: step pass 2 1 tokens 22.947 ms
+dspark: pos 1100 step 0 draft 149876 p1 0.663
+dspark: pos 1100 step 1 draft 158808 p1 0.734
+spec: keyed draft 3.566 ms, 1 drafts
+spec: token 81 pos 1100 drafted 1 accepted 0 emits 1 drafts [149876]
+spec: keyed verify 2 rows (logits) 14.955 ms, accept 1.232 ms
+adapt: step pass 1 1 tokens 19.760 ms
+dspark: pos 1101 step 0 draft 149880 p1 0.814
+dspark: pos 1101 step 1 draft 151812 p1 0.488
+spec: keyed draft 3.535 ms, 1 drafts
+spec: token 82 pos 1101 drafted 1 accepted 1 emits 2 drafts [149880]
+spec: keyed verify 2 rows (logits) 15.673 ms, accept 2.111 ms
+adapt: step pass 1 2 tokens 21.330 ms
+dspark: pos 1103 step 0 draft 149899 p1 0.985
+dspark: pos 1103 step 1 draft 152409 p1 0.791
+dspark: pos 1103 step 2 draft 11 p1 0.987
+spec: keyed draft 3.582 ms, 3 drafts
+spec: token 84 pos 1103 drafted 3 accepted 1 emits 2 drafts [149899, 152409, 11]
+spec: keyed verify 4 rows (logits) 19.602 ms, accept 2.081 ms
+adapt: step pass 3 2 tokens 25.275 ms
+dspark: pos 1105 step 0 draft 11 p1 0.921
+dspark: pos 1105 step 1 draft 153501 p1 0.266
+spec: keyed draft 3.528 ms, 1 drafts
+spec: token 86 pos 1105 drafted 1 accepted 0 emits 1 drafts [11]
+spec: keyed verify 2 rows (logits) 15.916 ms, accept 1.181 ms
+adapt: step pass 1 1 tokens 20.636 ms
+dspark: pos 1106 step 0 draft 11 p1 0.999
+dspark: pos 1106 step 1 draft 149880 p1 0.989
+dspark: pos 1106 step 2 draft 150054 p1 0.981
+spec: keyed draft 3.613 ms, 3 drafts
+spec: token 87 pos 1106 drafted 3 accepted 3 emits 4 drafts [11, 149880, 150054]
+spec: keyed verify 4 rows (logits) 20.181 ms, accept 4.456 ms
+adapt: step pass 3 4 tokens 28.263 ms
+dspark: pos 1110 step 0 draft 153336 p1 0.240
+spec: keyed draft 4.115 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.645 ms
+dspark: pos 1111 step 0 draft 196976 p1 0.741
+dspark: pos 1111 step 1 draft 58353 p1 0.858
+dspark: pos 1111 step 2 draft 13 p1 0.973
+dspark: pos 1111 step 3 draft 58353 p1 0.489
+spec: keyed draft 3.644 ms, 3 drafts
+spec: token 92 pos 1111 drafted 3 accepted 1 emits 2 drafts [196976, 58353, 13]
+spec: keyed verify 4 rows (logits) 20.215 ms, accept 2.012 ms
+adapt: step pass 3 2 tokens 25.883 ms
+dspark: pos 1113 step 0 draft 82 p1 1.000
+dspark: pos 1113 step 1 draft 11 p1 1.000
+dspark: pos 1113 step 2 draft 155582 p1 0.513
+spec: keyed draft 3.565 ms, 3 drafts
+spec: token 94 pos 1113 drafted 3 accepted 2 emits 3 drafts [82, 11, 155582]
+spec: keyed verify 4 rows (logits) 18.879 ms, accept 3.512 ms
+adapt: step pass 3 3 tokens 25.967 ms
+dspark: pos 1116 step 0 draft 11 p1 1.000
+dspark: pos 1116 step 1 draft 168085 p1 0.350
+spec: keyed draft 3.532 ms, 1 drafts
+spec: token 97 pos 1116 drafted 1 accepted 1 emits 2 drafts [11]
+spec: keyed verify 2 rows (logits) 15.416 ms, accept 2.284 ms
+adapt: step pass 1 2 tokens 21.240 ms
+dspark: pos 1118 step 0 draft 8 p1 0.787
+dspark: pos 1118 step 1 draft 156017 p1 0.221
+spec: keyed draft 3.523 ms, 1 drafts
+spec: token 99 pos 1118 drafted 1 accepted 0 emits 1 drafts [8]
+spec: keyed verify 2 rows (logits) 15.457 ms, accept 1.194 ms
+adapt: step pass 1 1 tokens 20.181 ms
+dspark: pos 1119 step 0 draft 154077 p1 0.521
+dspark: pos 1119 step 1 draft 82 p1 1.000
+dspark: pos 1119 step 2 draft 23059 p1 0.756
+spec: keyed draft 3.550 ms, 2 drafts
+spec: token 100 pos 1119 drafted 2 accepted 0 emits 1 drafts [154077, 82]
+spec: keyed verify 3 rows (logits) 17.764 ms, accept 1.263 ms
+adapt: step pass 2 1 tokens 22.584 ms
+dspark: pos 1120 step 0 draft 8 p1 1.000
+dspark: pos 1120 step 1 draft 149899 p1 0.479
+spec: keyed draft 3.523 ms, 1 drafts
+spec: token 101 pos 1120 drafted 1 accepted 1 emits 2 drafts [8]
+spec: keyed verify 2 rows (logits) 15.343 ms, accept 2.213 ms
+adapt: step pass 1 2 tokens 21.089 ms
+dspark: pos 1122 step 0 draft 155803 p1 0.529
+dspark: pos 1122 step 1 draft 13 p1 0.929
+spec: keyed draft 3.527 ms, 1 drafts
+spec: token 103 pos 1122 drafted 1 accepted 1 emits 2 drafts [155803]
+spec: keyed verify 2 rows (logits) 15.589 ms, accept 2.245 ms
+adapt: step pass 1 2 tokens 21.370 ms
+dspark: pos 1124 step 0 draft 150039 p1 0.735
+dspark: pos 1124 step 1 draft 155803 p1 0.519
+spec: keyed draft 3.525 ms, 1 drafts
+spec: token 105 pos 1124 drafted 1 accepted 0 emits 1 drafts [150039]
+spec: keyed verify 2 rows (logits) 15.164 ms, accept 1.201 ms
+adapt: step pass 1 1 tokens 19.896 ms
+dspark: pos 1125 step 0 draft 155402 p1 0.525
+dspark: pos 1125 step 1 draft 149918 p1 0.989
+dspark: pos 1125 step 2 draft 187376 p1 0.451
+spec: keyed draft 3.654 ms, 2 drafts
+spec: token 106 pos 1125 drafted 2 accepted 0 emits 1 drafts [155402, 149918]
+spec: keyed verify 3 rows (logits) 17.478 ms, accept 1.234 ms
+adapt: step pass 2 1 tokens 22.372 ms
+dspark: pos 1126 step 0 draft 149918 p1 0.888
+dspark: pos 1126 step 1 draft 156953 p1 0.534
+spec: keyed draft 3.520 ms, 1 drafts
+spec: token 107 pos 1126 drafted 1 accepted 1 emits 2 drafts [149918]
+spec: keyed verify 2 rows (logits) 15.556 ms, accept 2.205 ms
+adapt: step pass 1 2 tokens 21.290 ms
+dspark: pos 1128 step 0 draft 13 p1 1.000
+dspark: pos 1128 step 1 draft 150039 p1 0.458
+spec: keyed draft 3.521 ms, 1 drafts
+spec: token 109 pos 1128 drafted 1 accepted 0 emits 1 drafts [13]
+spec: keyed verify 2 rows (logits) 16.247 ms, accept 1.182 ms
+adapt: step pass 1 1 tokens 20.959 ms
+dspark: pos 1129 step 0 draft 13 p1 0.999
+dspark: pos 1129 step 1 draft 150039 p1 0.518
+dspark: pos 1129 step 2 draft 150396 p1 0.988
+spec: keyed draft 3.555 ms, 3 drafts
+spec: token 110 pos 1129 drafted 3 accepted 1 emits 2 drafts [13, 150039, 150396]
+spec: keyed verify 4 rows (logits) 21.152 ms, accept 2.241 ms
+adapt: step pass 3 2 tokens 26.957 ms
+dspark: pos 1131 step 0 draft 271 p1 0.943
+dspark: pos 1131 step 1 draft 928 p1 0.996
+dspark: pos 1131 step 2 draft 150039 p1 0.415
+spec: keyed draft 3.619 ms, 2 drafts
+spec: token 112 pos 1131 drafted 2 accepted 2 emits 3 drafts [271, 928]
+spec: keyed verify 3 rows (logits) 17.295 ms, accept 3.250 ms
+adapt: step pass 2 3 tokens 24.173 ms
+dspark: pos 1134 step 0 draft 152284 p1 0.323
+spec: keyed draft 3.533 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.997 ms
+dspark: pos 1135 step 0 draft 149880 p1 0.345
+spec: keyed draft 3.412 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.978 ms
+dspark: pos 1136 step 0 draft 149919 p1 0.220
+spec: keyed draft 3.431 ms, 0 drafts
+adapt: step empty 0 1 tokens 16.997 ms
+dspark: pos 1137 step 0 draft 11 p1 0.686
+dspark: pos 1137 step 1 draft 153501 p1 0.474
+spec: keyed draft 3.533 ms, 1 drafts
+spec: token 118 pos 1137 drafted 1 accepted 0 emits 1 drafts [11]
+spec: keyed verify 2 rows (logits) 15.874 ms, accept 1.351 ms
+adapt: step pass 1 1 tokens 20.769 ms
+dspark: pos 1138 step 0 draft 150038 p1 0.842
+dspark: pos 1138 step 1 draft 152146 p1 0.678
+dspark: pos 1138 step 2 draft 150112 p1 1.000
+spec: keyed draft 3.611 ms, 3 drafts
+spec: token 119 pos 1138 drafted 3 accepted 0 emits 1 drafts [150038, 152146, 150112]
+spec: keyed verify 4 rows (logits) 19.116 ms, accept 1.327 ms
+adapt: step pass 3 1 tokens 24.063 ms
+dspark: pos 1139 step 0 draft 149919 p1 0.595
+dspark: pos 1139 step 1 draft 1324 p1 0.367
+spec: keyed draft 3.525 ms, 1 drafts
+spec: token 120 pos 1139 drafted 1 accepted 0 emits 1 drafts [149919]
+spec: keyed verify 2 rows (logits) 16.025 ms, accept 1.207 ms
+adapt: step pass 1 1 tokens 20.767 ms
+dspark: pos 1140 step 0 draft 11 p1 0.710
+dspark: pos 1140 step 1 draft 164804 p1 0.717
+dspark: pos 1140 step 2 draft 150039 p1 0.865
+spec: keyed draft 3.576 ms, 2 drafts
+spec: token 121 pos 1140 drafted 2 accepted 0 emits 1 drafts [11, 164804]
+spec: keyed verify 3 rows (logits) 18.163 ms, accept 1.554 ms
+adapt: step pass 2 1 tokens 23.303 ms
+dspark: pos 1141 step 0 draft 200010 p1 0.993
+dspark: pos 1141 step 1 draft 200006 p1 1.000
+dspark: pos 1141 step 2 draft 200006 p1 0.987
+spec: keyed draft 3.618 ms, 3 drafts
+spec: token 122 pos 1141 drafted 3 accepted 2 emits 3 drafts [200010, 200006, 200006]
+spec: keyed verify 4 rows (logits) 19.643 ms, accept 3.407 ms
+adapt: step pass 3 3 tokens 26.681 ms
+dspark: pos 1144 step 0 draft 200010 p1 0.997
+dspark: pos 1144 step 1 draft 200006 p1 1.000
+spec: keyed draft 3.461 ms, 2 drafts
+spec: token 125 pos 1144 drafted 2 accepted 2 emits 3 drafts [200010, 200006]
+spec: keyed verify 3 rows (logits) 17.486 ms, accept 3.476 ms
+adapt: step pass 2 3 tokens 24.434 ms
+ids[len1k]: [150103, 167608, 13, 200010, 200001, 200008, 371, 150409, 171960, 150396, 167182, 149887, 151098, 149878, 150046, 151170, 26, 156077, 150051, 150105, 149878, 151517, 12, 3087, 157282, 150022, 150400, 160109, 151501, 149884, 167182, 13, 170289, 150893, 149922, 150230, 150103, 167608, 11, 149911, 4123, 13, 166910, 150396, 167182, 157744, 386, 13, 174520, 149923, 155985, 13, 150197, 149951, 153522, 175568, 11, 151812, 36613, 11, 152409, 152284, 14, 78265, 13, 154710, 149881, 150103, 167608, 13, 200010, 200001, 200004, 4296, 149878, 151496, 150710, 150580, 11, 156085, 174676, 149880, 164909, 149899, 152979, 155907, 11, 149880, 150054, 150258, 152443, 196976, 4733, 82, 11, 154275, 11, 177485, 11, 185578, 8, 149899, 155803, 149920, 149878, 160015, 149918, 151170, 153949, 13, 166728, 271, 928, 152409, 162421, 149880, 151592, 150053, 179724, 157176, 13, 200010, 200006, 10952, 200010, 200006, 200001, 200004]
+decode[len1k]: 128 tokens, 1604 ms (79.16 tok/s)
+prefill[len1k]: 1021 tokens, 365 ms
+spec[len1k]: verify passes=54 proposed=124 accepted=57 (acceptance 46.0%, 2.06 tokens per pass)
+dspark: pos 4108 step 0 draft 25 p1 1.000
+dspark: pos 4108 step 1 draft 68063 p1 1.000
+dspark: pos 4108 step 2 draft 153961 p1 1.000
+dspark: pos 4108 step 3 draft 185473 p1 1.000
+dspark: pos 4108 step 4 draft 279 p1 1.000
+spec: keyed draft 3.884 ms, 5 drafts
+spec: token 2 pos 4108 drafted 5 accepted 5 emits 6 drafts [25, 68063, 153961, 185473, 279]
+spec: keyed verify 6 rows (logits) 26.127 ms, accept 9.970 ms
+adapt: step pass 5 6 tokens 40.001 ms
+dspark: pos 4114 step 0 draft 220 p1 1.000
+dspark: pos 4114 step 1 draft 68366 p1 1.000
+dspark: pos 4114 step 2 draft 150983 p1 1.000
+dspark: pos 4114 step 3 draft 14 p1 1.000
+dspark: pos 4114 step 4 draft 71 p1 1.000
+spec: keyed draft 4.479 ms, 5 drafts
+spec: token 8 pos 4114 drafted 5 accepted 5 emits 6 drafts [220, 68366, 150983, 14, 71]
+spec: keyed verify 6 rows (logits) 26.767 ms, accept 7.704 ms
+adapt: step pass 5 6 tokens 38.969 ms
+dspark: pos 4120 step 0 draft 149897 p1 1.000
+dspark: pos 4120 step 1 draft 150514 p1 1.000
+dspark: pos 4120 step 2 draft 151226 p1 1.000
+dspark: pos 4120 step 3 draft 160172 p1 1.000
+dspark: pos 4120 step 4 draft 149876 p1 0.995
+spec: keyed draft 4.423 ms, 5 drafts
+spec: token 14 pos 4120 drafted 5 accepted 5 emits 6 drafts [149897, 150514, 151226, 160172, 149876]
+spec: keyed verify 6 rows (logits) 26.845 ms, accept 6.073 ms
+adapt: step pass 5 6 tokens 37.361 ms
+dspark: pos 4126 step 0 draft 152275 p1 1.000
+dspark: pos 4126 step 1 draft 149922 p1 1.000
+dspark: pos 4126 step 2 draft 220 p1 1.000
+dspark: pos 4126 step 3 draft 19 p1 1.000
+dspark: pos 4126 step 4 draft 13 p1 0.946
+spec: keyed draft 4.365 ms, 5 drafts
+spec: token 20 pos 4126 drafted 5 accepted 4 emits 5 drafts [152275, 149922, 220, 19, 13]
+spec: keyed verify 6 rows (logits) 26.802 ms, accept 4.586 ms
+adapt: step pass 5 5 tokens 35.771 ms
+dspark: pos 4131 step 0 draft 68018 p1 1.000
+dspark: pos 4131 step 1 draft 153961 p1 1.000
+dspark: pos 4131 step 2 draft 149894 p1 1.000
+dspark: pos 4131 step 3 draft 149876 p1 1.000
+dspark: pos 4131 step 4 draft 150244 p1 1.000
+spec: keyed draft 4.364 ms, 5 drafts
+spec: token 25 pos 4131 drafted 5 accepted 5 emits 6 drafts [68018, 153961, 149894, 149876, 150244]
+spec: keyed verify 6 rows (logits) 27.326 ms, accept 5.779 ms
+adapt: step pass 5 6 tokens 37.484 ms
+dspark: pos 4137 step 0 draft 149881 p1 1.000
+dspark: pos 4137 step 1 draft 149876 p1 1.000
+dspark: pos 4137 step 2 draft 150244 p1 1.000
+dspark: pos 4137 step 3 draft 150983 p1 0.997
+dspark: pos 4137 step 4 draft 150983 p1 0.894
+spec: keyed draft 4.297 ms, 5 drafts
+spec: token 31 pos 4137 drafted 5 accepted 3 emits 4 drafts [149881, 149876, 150244, 150983, 150983]
+spec: keyed verify 6 rows (logits) 27.720 ms, accept 3.685 ms
+adapt: step pass 5 4 tokens 35.716 ms
+dspark: pos 4141 step 0 draft 149922 p1 1.000
+dspark: pos 4141 step 1 draft 220 p1 1.000
+dspark: pos 4141 step 2 draft 69580 p1 1.000
+dspark: pos 4141 step 3 draft 150983 p1 1.000
+dspark: pos 4141 step 4 draft 14 p1 0.978
+spec: keyed draft 3.923 ms, 5 drafts
+spec: token 35 pos 4141 drafted 5 accepted 5 emits 6 drafts [149922, 220, 69580, 150983, 14]
+spec: keyed verify 6 rows (logits) 27.384 ms, accept 5.414 ms
+adapt: step pass 5 6 tokens 36.742 ms
+dspark: pos 4147 step 0 draft 13 p1 1.000
+dspark: pos 4147 step 1 draft 150847 p1 1.000
+dspark: pos 4147 step 2 draft 150161 p1 0.978
+dspark: pos 4147 step 3 draft 150038 p1 0.982
+dspark: pos 4147 step 4 draft 150038 p1 0.958
+spec: keyed draft 4.358 ms, 5 drafts
+spec: token 41 pos 4147 drafted 5 accepted 4 emits 5 drafts [13, 150847, 150161, 150038, 150038]
+spec: keyed verify 6 rows (logits) 26.847 ms, accept 4.667 ms
+adapt: step pass 5 5 tokens 35.886 ms
+dspark: pos 4152 step 0 draft 149876 p1 1.000
+dspark: pos 4152 step 1 draft 150514 p1 1.000
+dspark: pos 4152 step 2 draft 151226 p1 1.000
+dspark: pos 4152 step 3 draft 152925 p1 1.000
+dspark: pos 4152 step 4 draft 150069 p1 0.780
+spec: keyed draft 4.312 ms, 5 drafts
+spec: token 46 pos 4152 drafted 5 accepted 5 emits 6 drafts [149876, 150514, 151226, 152925, 150069]
+spec: keyed verify 6 rows (logits) 26.461 ms, accept 5.559 ms
+adapt: step pass 5 6 tokens 36.348 ms
+dspark: pos 4158 step 0 draft 149876 p1 1.000
+dspark: pos 4158 step 1 draft 150135 p1 1.000
+dspark: pos 4158 step 2 draft 30 p1 1.000
+dspark: pos 4158 step 3 draft 155242 p1 1.000
+dspark: pos 4158 step 4 draft 150039 p1 1.000
+spec: keyed draft 4.295 ms, 5 drafts
+spec: token 52 pos 4158 drafted 5 accepted 5 emits 6 drafts [149876, 150135, 30, 155242, 150039]
+spec: keyed verify 6 rows (logits) 27.573 ms, accept 5.570 ms
+adapt: step pass 5 6 tokens 37.502 ms
+dspark: pos 4164 step 0 draft 151093 p1 1.000
+dspark: pos 4164 step 1 draft 149910 p1 1.000
+dspark: pos 4164 step 2 draft 151093 p1 1.000
+dspark: pos 4164 step 3 draft 151093 p1 0.831
+dspark: pos 4164 step 4 draft 11 p1 1.000
+spec: keyed draft 4.322 ms, 5 drafts
+spec: token 58 pos 4164 drafted 5 accepted 3 emits 4 drafts [151093, 149910, 151093, 151093, 11]
+spec: keyed verify 6 rows (logits) 27.003 ms, accept 3.729 ms
+adapt: step pass 5 4 tokens 35.067 ms
+dspark: pos 4168 step 0 draft 149880 p1 1.000
+dspark: pos 4168 step 1 draft 150372 p1 1.000
+dspark: pos 4168 step 2 draft 149876 p1 1.000
+dspark: pos 4168 step 3 draft 151263 p1 0.999
+dspark: pos 4168 step 4 draft 149920 p1 1.000
+spec: keyed draft 3.886 ms, 5 drafts
+spec: token 62 pos 4168 drafted 5 accepted 5 emits 6 drafts [149880, 150372, 149876, 151263, 149920]
+spec: keyed verify 6 rows (logits) 26.731 ms, accept 5.523 ms
+adapt: step pass 5 6 tokens 36.157 ms
+dspark: pos 4174 step 0 draft 152275 p1 1.000
+dspark: pos 4174 step 1 draft 149922 p1 1.000
+dspark: pos 4174 step 2 draft 149984 p1 1.000
+dspark: pos 4174 step 3 draft 150051 p1 1.000
+dspark: pos 4174 step 4 draft 152750 p1 0.997
+spec: keyed draft 4.337 ms, 5 drafts
+spec: token 68 pos 4174 drafted 5 accepted 5 emits 6 drafts [152275, 149922, 149984, 150051, 152750]
+spec: keyed verify 6 rows (logits) 26.854 ms, accept 5.534 ms
+adapt: step pass 5 6 tokens 36.740 ms
+dspark: pos 4180 step 0 draft 200010 p1 0.943
+dspark: pos 4180 step 1 draft 200001 p1 1.000
+dspark: pos 4180 step 2 draft 200008 p1 1.000
+dspark: pos 4180 step 3 draft 371 p1 0.975
+dspark: pos 4180 step 4 draft 150409 p1 0.969
+spec: keyed draft 4.307 ms, 5 drafts
+spec: token 74 pos 4180 drafted 5 accepted 5 emits 6 drafts [200010, 200001, 200008, 371, 150409]
+spec: keyed verify 6 rows (logits) 26.010 ms, accept 5.481 ms
+adapt: step pass 5 6 tokens 35.815 ms
+dspark: pos 4186 step 0 draft 159978 p1 0.747
+dspark: pos 4186 step 1 draft 149878 p1 0.744
+dspark: pos 4186 step 2 draft 150377 p1 0.371
+spec: keyed draft 4.175 ms, 2 drafts
+spec: token 80 pos 4186 drafted 2 accepted 2 emits 3 drafts [159978, 149878]
+spec: keyed verify 3 rows (logits) 17.991 ms, accept 3.509 ms
+adapt: step pass 2 3 tokens 25.689 ms
+dspark: pos 4189 step 0 draft 4123 p1 0.919
+dspark: pos 4189 step 1 draft 157282 p1 0.403
+spec: keyed draft 3.832 ms, 1 drafts
+spec: token 83 pos 4189 drafted 1 accepted 0 emits 1 drafts [4123]
+spec: keyed verify 2 rows (logits) 16.019 ms, accept 1.217 ms
+adapt: step pass 1 1 tokens 21.078 ms
+dspark: pos 4190 step 0 draft 67 p1 1.000
+dspark: pos 4190 step 1 draft 150377 p1 0.305
+spec: keyed draft 3.776 ms, 1 drafts
+spec: token 84 pos 4190 drafted 1 accepted 1 emits 2 drafts [67]
+spec: keyed verify 2 rows (logits) 15.565 ms, accept 2.291 ms
+adapt: step pass 1 2 tokens 21.645 ms
+dspark: pos 4192 step 0 draft 13 p1 0.554
+dspark: pos 4192 step 1 draft 161646 p1 0.527
+spec: keyed draft 3.775 ms, 1 drafts
+spec: token 86 pos 4192 drafted 1 accepted 0 emits 1 drafts [13]
+spec: keyed verify 2 rows (logits) 16.157 ms, accept 1.280 ms
+adapt: step pass 1 1 tokens 21.223 ms
+dspark: pos 4193 step 0 draft 149879 p1 1.000
+dspark: pos 4193 step 1 draft 151389 p1 0.770
+dspark: pos 4193 step 2 draft 157282 p1 0.649
+spec: keyed draft 3.831 ms, 2 drafts
+spec: token 87 pos 4193 drafted 2 accepted 1 emits 2 drafts [149879, 151389]
+spec: keyed verify 3 rows (logits) 17.767 ms, accept 2.425 ms
+adapt: step pass 2 2 tokens 24.033 ms
+dspark: pos 4195 step 0 draft 151030 p1 0.553
+dspark: pos 4195 step 1 draft 13 p1 0.994
+dspark: pos 4195 step 2 draft 149904 p1 0.991
+dspark: pos 4195 step 3 draft 152473 p1 0.572
+spec: keyed draft 3.815 ms, 3 drafts
+spec: token 89 pos 4195 drafted 3 accepted 0 emits 1 drafts [151030, 13, 149904]
+spec: keyed verify 4 rows (logits) 20.930 ms, accept 1.148 ms
+adapt: step pass 3 1 tokens 25.902 ms
+dspark: pos 4196 step 0 draft 82 p1 0.984
+dspark: pos 4196 step 1 draft 13 p1 0.911
+dspark: pos 4196 step 2 draft 165849 p1 0.345
+spec: keyed draft 3.571 ms, 2 drafts
+spec: token 90 pos 4196 drafted 2 accepted 2 emits 3 drafts [82, 13]
+spec: keyed verify 3 rows (logits) 18.404 ms, accept 3.268 ms
+adapt: step pass 2 3 tokens 25.252 ms
+dspark: pos 4199 step 0 draft 151974 p1 0.467
+spec: keyed draft 3.733 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.431 ms
+dspark: pos 4200 step 0 draft 152105 p1 0.422
+spec: keyed draft 3.642 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.368 ms
+dspark: pos 4201 step 0 draft 149887 p1 0.714
+dspark: pos 4201 step 1 draft 150396 p1 0.446
+spec: keyed draft 3.654 ms, 1 drafts
+spec: token 95 pos 4201 drafted 1 accepted 0 emits 1 drafts [149887]
+spec: keyed verify 2 rows (logits) 15.338 ms, accept 1.152 ms
+adapt: step pass 1 1 tokens 20.152 ms
+dspark: pos 4202 step 0 draft 150865 p1 0.918
+dspark: pos 4202 step 1 draft 150396 p1 0.752
+dspark: pos 4202 step 2 draft 150879 p1 0.687
+spec: keyed draft 3.879 ms, 2 drafts
+spec: token 96 pos 4202 drafted 2 accepted 0 emits 1 drafts [150865, 150396]
+spec: keyed verify 3 rows (logits) 18.499 ms, accept 1.081 ms
+adapt: step pass 2 1 tokens 23.467 ms
+dspark: pos 4203 step 0 draft 149876 p1 0.793
+dspark: pos 4203 step 1 draft 150879 p1 0.548
+spec: keyed draft 3.516 ms, 1 drafts
+spec: token 97 pos 4203 drafted 1 accepted 0 emits 1 drafts [149876]
+spec: keyed verify 2 rows (logits) 15.421 ms, accept 1.158 ms
+adapt: step pass 1 1 tokens 20.103 ms
+dspark: pos 4204 step 0 draft 149984 p1 0.777
+dspark: pos 4204 step 1 draft 150038 p1 0.984
+dspark: pos 4204 step 2 draft 150075 p1 0.605
+spec: keyed draft 3.845 ms, 2 drafts
+spec: token 98 pos 4204 drafted 2 accepted 0 emits 1 drafts [149984, 150038]
+spec: keyed verify 3 rows (logits) 18.090 ms, accept 1.111 ms
+adapt: step pass 2 1 tokens 23.054 ms
+dspark: pos 4205 step 0 draft 150038 p1 1.000
+dspark: pos 4205 step 1 draft 149876 p1 0.919
+dspark: pos 4205 step 2 draft 150514 p1 0.965
+dspark: pos 4205 step 3 draft 151226 p1 0.923
+dspark: pos 4205 step 4 draft 152925 p1 0.901
+spec: keyed draft 3.622 ms, 5 drafts
+spec: token 99 pos 4205 drafted 5 accepted 5 emits 6 drafts [150038, 149876, 150514, 151226, 152925]
+spec: keyed verify 6 rows (logits) 25.707 ms, accept 6.373 ms
+adapt: step pass 5 6 tokens 35.713 ms
+dspark: pos 4211 step 0 draft 150069 p1 0.999
+dspark: pos 4211 step 1 draft 149899 p1 0.904
+dspark: pos 4211 step 2 draft 149876 p1 0.967
+dspark: pos 4211 step 3 draft 150135 p1 1.000
+dspark: pos 4211 step 4 draft 11 p1 0.961
+spec: keyed draft 4.375 ms, 5 drafts
+spec: token 105 pos 4211 drafted 5 accepted 1 emits 2 drafts [150069, 149899, 149876, 150135, 11]
+spec: keyed verify 6 rows (logits) 25.758 ms, accept 2.161 ms
+adapt: step pass 5 2 tokens 32.302 ms
+dspark: pos 4213 step 0 draft 149880 p1 0.728
+dspark: pos 4213 step 1 draft 150372 p1 0.988
+dspark: pos 4213 step 2 draft 149876 p1 0.788
+dspark: pos 4213 step 3 draft 151263 p1 0.999
+dspark: pos 4213 step 4 draft 149920 p1 0.999
+spec: keyed draft 3.848 ms, 5 drafts
+spec: token 107 pos 4213 drafted 5 accepted 1 emits 2 drafts [149880, 150372, 149876, 151263, 149920]
+spec: keyed verify 6 rows (logits) 25.865 ms, accept 2.146 ms
+adapt: step pass 5 2 tokens 31.868 ms
+dspark: pos 4215 step 0 draft 150372 p1 0.333
+spec: keyed draft 3.659 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.342 ms
+dspark: pos 4216 step 0 draft 149876 p1 0.901
+dspark: pos 4216 step 1 draft 150255 p1 0.915
+dspark: pos 4216 step 2 draft 150051 p1 0.800
+dspark: pos 4216 step 3 draft 151974 p1 0.709
+spec: keyed draft 3.727 ms, 3 drafts
+spec: token 110 pos 4216 drafted 3 accepted 2 emits 3 drafts [149876, 150255, 150051]
+spec: keyed verify 4 rows (logits) 19.543 ms, accept 3.155 ms
+adapt: step pass 3 3 tokens 26.435 ms
+dspark: pos 4219 step 0 draft 1586 p1 0.492
+spec: keyed draft 3.708 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.526 ms
+dspark: pos 4220 step 0 draft 149876 p1 0.814
+dspark: pos 4220 step 1 draft 150524 p1 0.509
+spec: keyed draft 3.677 ms, 1 drafts
+spec: token 114 pos 4220 drafted 1 accepted 0 emits 1 drafts [149876]
+spec: keyed verify 2 rows (logits) 15.333 ms, accept 1.282 ms
+adapt: step pass 1 1 tokens 20.300 ms
+dspark: pos 4221 step 0 draft 188936 p1 0.335
+spec: keyed draft 3.742 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.468 ms
+dspark: pos 4222 step 0 draft 82 p1 0.998
+dspark: pos 4222 step 1 draft 8 p1 0.995
+dspark: pos 4222 step 2 draft 150051 p1 0.796
+dspark: pos 4222 step 3 draft 151974 p1 0.837
+dspark: pos 4222 step 4 draft 149876 p1 0.827
+spec: keyed draft 3.795 ms, 5 drafts
+spec: token 116 pos 4222 drafted 5 accepted 3 emits 4 drafts [82, 8, 150051, 151974, 149876]
+spec: keyed verify 6 rows (logits) 25.613 ms, accept 4.157 ms
+adapt: step pass 5 4 tokens 33.581 ms
+dspark: pos 4226 step 0 draft 149876 p1 0.783
+dspark: pos 4226 step 1 draft 150244 p1 0.533
+spec: keyed draft 4.252 ms, 1 drafts
+spec: token 120 pos 4226 drafted 1 accepted 1 emits 2 drafts [149876]
+spec: keyed verify 2 rows (logits) 15.284 ms, accept 1.950 ms
+adapt: step pass 1 2 tokens 21.499 ms
+dspark: pos 4228 step 0 draft 150377 p1 0.412
+spec: keyed draft 3.701 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.378 ms
+dspark: pos 4229 step 0 draft 151433 p1 0.455
+spec: keyed draft 3.621 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.207 ms
+dspark: pos 4230 step 0 draft 13 p1 0.457
+spec: keyed draft 3.563 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.107 ms
+dspark: pos 4231 step 0 draft 149878 p1 0.437
+spec: keyed draft 3.518 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.031 ms
+dspark: pos 4232 step 0 draft 151469 p1 0.452
+spec: keyed draft 3.488 ms, 0 drafts
+adapt: step empty 0 1 tokens 17.009 ms
+dspark: pos 4233 step 0 draft 279 p1 1.000
+spec: keyed draft 3.388 ms, 1 drafts
+spec: token 127 pos 4233 drafted 1 accepted 1 emits 2 drafts [279]
+spec: keyed verify 2 rows (logits) 16.125 ms, accept 1.956 ms
+ids[len4k]: [18, 25, 68063, 153961, 185473, 279, 149922, 220, 68366, 150983, 14, 71, 13, 149897, 150514, 151226, 160172, 149876, 150244, 152275, 149922, 220, 19, 25, 68018, 153961, 149894, 149876, 150244, 154182, 149881, 149876, 150244, 151390, 149922, 220, 69580, 150983, 14, 71, 13, 150847, 150161, 150038, 150441, 149876, 150514, 151226, 152925, 150069, 149899, 149876, 150135, 30, 155242, 150039, 169014, 151093, 149910, 151093, 11, 149880, 150372, 149876, 151263, 149920, 149876, 152275, 149922, 149984, 150051, 152750, 13, 200010, 200001, 200008, 371, 150409, 150008, 159978, 149878, 149911, 53551, 67, 153399, 166288, 149879, 151407, 157282, 82, 13, 150860, 172200, 152473, 149882, 153021, 149922, 150161, 150038, 149876, 150514, 151226, 152925, 590, 150069, 11, 149880, 150386, 149922, 149876, 150255, 196976, 1586, 150332, 188936, 82, 8, 150051, 150684, 149876, 151226, 150383, 151433, 150471, 149876, 162610, 279, 193809]
+decode[len4k]: 128 tokens, 1163 ms (109.18 tok/s)
+prefill[len4k]: 4108 tokens, 1183 ms
+spec[len4k]: verify passes=33 proposed=114 accepted=84 (acceptance 73.7%, 3.55 tokens per pass)
+decode overall: 762 tokens after the first, 8600 ms (88.60 tok/s)
+prefill overall: 5328 tokens, 1989 ms (2678.3 tok/s)
+spec: verify passes=232 proposed=580 accepted=334 (acceptance 57.6%, 2.44 tokens per pass)
